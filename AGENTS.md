@@ -31,6 +31,8 @@ Read this file before any change.
 
 - `main` takes changes only through a branch, a pull request and a passing CI.
   No force push. Give the full commit SHA after any change.
+- No tool's name or signature in a commit, a branch, a pull request or a file.
+  `tool/pr_text.py` checks it.
 - The owner publishes.
 - Every widget has tests, and every fixed bug has a test that fails without the
   fix.
@@ -42,4 +44,5 @@ flutter pub get
 dart format --output=none --set-exit-if-changed .
 flutter analyze --fatal-infos
 flutter test
+python3 -I tool/pr_text_test.py
 ```
