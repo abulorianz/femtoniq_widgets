@@ -1,0 +1,12 @@
+.dart_tool/
+.packages
+build/
+doc/api/
+coverage/
+# A package keeps no lock file: its users resolve their own versions.
+pubspec.lock
+.flutter-plugins
+.flutter-plugins-dependencies
+.env*
+.idea/
+*.iml

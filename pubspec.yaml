@@ -1,0 +1,32 @@
+name: femtoniq_widgets
+description: >-
+  Flutter widgets for business apps: buttons, fields, lists, dialogs and page
+  layouts, in both text directions, with your own colors and fonts.
+version: 0.1.0-dev
+homepage: https://femtoniq.com
+repository: https://github.com/abulorianz/femtoniq_widgets
+issue_tracker: https://github.com/abulorianz/femtoniq_widgets/issues
+topics:
+  - widget
+  - ui
+  - design-system
+  - rtl
+  - arabic
+# Taken out in the pull request of the first release, so that nothing is
+# published by mistake.
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+  flutter: '>=3.47.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Material widgets, which moved out of the Flutter SDK.
+  material_ui: ^1.14.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter

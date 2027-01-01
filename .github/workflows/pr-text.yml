@@ -1,0 +1,33 @@
+name: PR text
+
+# Takes a signature line that a tool added to the end of the description, then
+# fails if the name of such a tool is left in the description, the title, the
+# branch, a commit or a file.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+concurrency:
+  group: pr-text-${{ github.event.pull_request.number }}
+
+jobs:
+  text:
+    name: Text of the pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tests of the check
+        run: python3 -I tool/pr_text_test.py
+      - name: Clean and check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: python3 -I tool/pr_text.py "$GITHUB_REPOSITORY" "$NUMBER"
