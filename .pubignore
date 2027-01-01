@@ -1,0 +1,18 @@
+# Takes the place of .gitignore when publishing.
+.dart_tool/
+build/
+doc/api/
+coverage/
+pubspec.lock
+.flutter-plugins
+.flutter-plugins-dependencies
+.env*
+.idea/
+*.iml
+
+# What only the work on the package needs stays in the repository.
+.github/
+.gitattributes
+AGENTS.md
+test/
+tool/
