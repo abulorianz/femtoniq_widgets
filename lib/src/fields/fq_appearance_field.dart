@@ -46,10 +46,10 @@ class FqSelectorDot extends StatelessWidget {
     final fill = color;
     final ground = mark == null ? (fill ?? colors.soft) : colors.surface;
     return Semantics(
+      container: true,
       button: true,
+      enabled: onTap != null,
       selected: selected,
-      label: label,
-      excludeSemantics: true,
       child: Tooltip(
         message: label,
         child: InkResponse(

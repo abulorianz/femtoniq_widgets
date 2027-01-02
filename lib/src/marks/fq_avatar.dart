@@ -40,8 +40,9 @@ class FqAvatar extends StatelessWidget {
   /// The first letters of the first two words of [name].
   static String initials(String name) {
     final words = name.trim().split(RegExp(r'\s+'));
-    final first = words.isEmpty || words.first.isEmpty ? '' : words.first[0];
-    final second = words.length > 1 && words[1].isNotEmpty ? words[1][0] : '';
+    // As a person counts letters: an emoji is one.
+    final first = words.first.characters.take(1);
+    final second = words.length > 1 ? words[1].characters.take(1) : '';
     return '$first$second';
   }
 

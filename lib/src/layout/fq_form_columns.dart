@@ -40,6 +40,7 @@ class _FqFormColumnsState extends State<FqFormColumns> {
   @override
   Widget build(BuildContext context) {
     final groups = widget.groups.length;
+    if (groups == 0) return const SizedBox.shrink();
     while (_keys.length < groups) {
       _keys.add(GlobalKey());
     }

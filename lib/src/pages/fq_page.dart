@@ -121,8 +121,8 @@ class FqStandardPage extends StatefulWidget {
   /// The page's main action, or null for none.
   final FqPageAction? action;
 
-  /// The «back to top» button's label for a screen reader; give it with
-  /// [action].
+  /// The «back to top» button's label for a screen reader. The button is there
+  /// when this is given, and it has to be given with [action].
   final String? backToTopTooltip;
 
   /// Scrolled distance after which «back to top» shows.
@@ -206,7 +206,7 @@ class _FqStandardPageState extends State<FqStandardPage> {
 
   Widget? _floating(BuildContext context) {
     final action = widget.action;
-    if (action == null) return null;
+    if (action == null && widget.backToTopTooltip == null) return null;
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final duration = still ? Duration.zero : const Duration(milliseconds: 200);
     return Column(
@@ -228,19 +228,20 @@ class _FqStandardPageState extends State<FqStandardPage> {
             ),
           ),
         ),
-        ValueListenableBuilder<bool>(
-          valueListenable: _actionShown,
-          builder: (context, shown, _) => _Fade(
-            shown: shown,
-            duration: duration,
-            child: FloatingActionButton.extended(
-              heroTag: null,
-              onPressed: action.onPressed,
-              icon: Icon(action.icon),
-              label: Text(action.label),
+        if (action != null)
+          ValueListenableBuilder<bool>(
+            valueListenable: _actionShown,
+            builder: (context, shown, _) => _Fade(
+              shown: shown,
+              duration: duration,
+              child: FloatingActionButton.extended(
+                heroTag: null,
+                onPressed: action.onPressed,
+                icon: Icon(action.icon),
+                label: Text(action.label),
+              ),
             ),
           ),
-        ),
       ],
     );
   }

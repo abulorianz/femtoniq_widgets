@@ -159,13 +159,14 @@ class _FqTextFieldState extends State<FqTextField> {
     text: _initialText(),
   );
 
-  /// The first text; a money amount is shown with its commas.
+  /// The first text, as it would be if it were typed: a money amount is shown
+  /// with its commas.
   String _initialText() {
     final initial = widget.initialValue ?? '';
-    const money = FqNumberKind.money;
-    return widget.number == money
-        ? FqNumberFormatter.group(FqNumberFormatter.clean(initial, money))
-        : initial;
+    final kind = widget.number;
+    if (kind == null) return FqDigitsFormatter.normalize(initial);
+    final clean = FqNumberFormatter.clean(initial, kind);
+    return kind == FqNumberKind.money ? FqNumberFormatter.group(clean) : clean;
   }
 
   @override
@@ -177,7 +178,12 @@ class _FqTextFieldState extends State<FqTextField> {
   @override
   Widget build(BuildContext context) {
     final kind = widget.number;
+    assert(
+      kind == null || !(widget.initialValue ?? '').trimLeft().startsWith('-'),
+      'A number field takes no minus: ${widget.initialValue} would be shown without it.',
+    );
     final toggle = widget.onToggleObscure;
+    final secret = widget.obscure || toggle != null;
     final style = kind == null
         ? null
         : FqTypography.amountStat.copyWith(
@@ -207,6 +213,10 @@ class _FqTextFieldState extends State<FqTextField> {
             ? (text) => widget.onChanged(FqNumberFormatter.ungroup(text))
             : widget.onChanged,
         obscureText: widget.obscure,
+        // Shown or hidden, a keyboard keeps nothing of a secret.
+        enableSuggestions: !secret,
+        autocorrect: !secret,
+        enableIMEPersonalizedLearning: !secret,
         autofillHints: widget.autofillHints,
         style: style,
         keyboardType: switch (kind) {

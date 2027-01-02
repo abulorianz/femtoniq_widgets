@@ -46,63 +46,66 @@ class FqFilterRow extends StatelessWidget {
         : (active ? colors.primary : colors.ink);
     return Padding(
       padding: const EdgeInsets.only(bottom: FqSpacing.s3),
-      child: Material(
-        color: colors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: FqRadii.lgAll,
-          side: BorderSide(color: active ? colors.primary : colors.line),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: FqSizes.touchMin + FqSpacing.s4,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: FqSpacing.s4,
-                vertical: FqSpacing.s2,
+      child: Semantics(
+        button: true,
+        child: Material(
+          color: colors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: FqRadii.lgAll,
+            side: BorderSide(color: active ? colors.primary : colors.line),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: FqSizes.touchMin + FqSpacing.s4,
               ),
-              child: Row(
-                children: <Widget>[
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: ink.withValues(alpha: 0.1),
-                      shape: BoxShape.circle,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: FqSpacing.s4,
+                  vertical: FqSpacing.s2,
+                ),
+                child: Row(
+                  children: <Widget>[
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: ink.withValues(alpha: 0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(FqSpacing.s2),
+                        child: Icon(icon, color: ink, size: 22),
+                      ),
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(FqSpacing.s2),
-                      child: Icon(icon, color: ink, size: 22),
-                    ),
-                  ),
-                  const SizedBox(width: FqSpacing.s3),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Text(
-                          title,
-                          style: text.titleSmall?.copyWith(
-                            color: ink,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        if (!destructive)
+                    const SizedBox(width: FqSpacing.s3),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
                           Text(
-                            value,
-                            style: text.bodyMedium?.copyWith(
-                              color: active ? colors.primary : colors.muted,
-                              fontWeight: active ? FontWeight.w600 : null,
+                            title,
+                            style: text.titleSmall?.copyWith(
+                              color: ink,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                      ],
+                          if (!destructive)
+                            Text(
+                              value,
+                              style: text.bodyMedium?.copyWith(
+                                color: active ? colors.primary : colors.muted,
+                                fontWeight: active ? FontWeight.w600 : null,
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                  if (!destructive)
-                    Icon(Icons.chevron_right_rounded, color: colors.muted),
-                ],
+                    if (!destructive)
+                      Icon(Icons.chevron_right_rounded, color: colors.muted),
+                  ],
+                ),
               ),
             ),
           ),

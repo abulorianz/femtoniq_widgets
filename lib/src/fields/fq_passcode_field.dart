@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../text/fq_digits.dart';
 import '../theme/fq_colors.dart';
+import 'fq_form_errors.dart';
 
 /// A secret number with an eye that shows or hides it.
 class FqPasscodeField extends StatefulWidget {
@@ -61,30 +62,37 @@ class _FqPasscodeFieldState extends State<FqPasscodeField> {
     final colors = FqColors.of(context);
     return ValueListenableBuilder<bool>(
       valueListenable: _hidden,
-      builder: (context, hidden, _) => TextField(
-        obscureText: hidden,
-        inputFormatters: const <TextInputFormatter>[
-          FqNumberFormatter(FqNumberKind.whole),
-        ],
-        autofocus: widget.autofocus,
-        maxLength: widget.maxLength,
-        keyboardType: TextInputType.number,
-        textDirection: TextDirection.ltr,
-        textAlign: TextAlign.center,
-        onChanged: widget.onChanged,
-        onSubmitted: widget.onSubmitted,
-        style: Theme.of(context).textTheme.titleLarge
-            ?.copyWith(letterSpacing: 8),
-        decoration: InputDecoration(
-          labelText: widget.label,
-          errorText: widget.errorText,
-          counterText: '',
-          filled: true,
-          fillColor: colors.soft,
-          suffixIcon: IconButton(
-            tooltip: hidden ? widget.showLabel : widget.hideLabel,
-            icon: Icon(hidden ? Icons.visibility : Icons.visibility_off),
-            onPressed: () => _hidden.value = !hidden,
+      builder: (context, hidden, _) => FqErrorAnchor(
+        hasError: widget.errorText != null,
+        child: TextField(
+          obscureText: hidden,
+          // Shown or hidden, a keyboard keeps nothing of a secret.
+          enableSuggestions: false,
+          autocorrect: false,
+          enableIMEPersonalizedLearning: false,
+          inputFormatters: const <TextInputFormatter>[
+            FqNumberFormatter(FqNumberKind.whole),
+          ],
+          autofocus: widget.autofocus,
+          maxLength: widget.maxLength,
+          keyboardType: TextInputType.number,
+          textDirection: TextDirection.ltr,
+          textAlign: TextAlign.center,
+          onChanged: widget.onChanged,
+          onSubmitted: widget.onSubmitted,
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(letterSpacing: 8),
+          decoration: InputDecoration(
+            labelText: widget.label,
+            errorText: widget.errorText,
+            counterText: '',
+            filled: true,
+            fillColor: colors.soft,
+            suffixIcon: IconButton(
+              tooltip: hidden ? widget.showLabel : widget.hideLabel,
+              icon: Icon(hidden ? Icons.visibility : Icons.visibility_off),
+              onPressed: () => _hidden.value = !hidden,
+            ),
           ),
         ),
       ),

@@ -128,6 +128,8 @@ class FqButton extends StatelessWidget implements FqStaysBelow {
 /// Two answers to one question, such as yes and no: beside each other where each fits
 /// on one line, and [first] above [second] where it does not. Both take the full
 /// width: [FqButton.expand].
+///
+/// It measures the room it gets, so it cannot stand in an [IntrinsicHeight].
 class FqButtonPair extends StatelessWidget implements FqStaysBelow {
   /// Lays [first] and [second] out.
   const FqButtonPair({required this.first, required this.second, super.key});

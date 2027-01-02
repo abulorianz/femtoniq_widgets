@@ -21,6 +21,10 @@ abstract final class FqSnack {
     VoidCallback? onAction,
   }) {
     final messenger = ScaffoldMessenger.maybeOf(context);
+    assert(
+      messenger != null,
+      'No ScaffoldMessenger above this context: the message would be lost.',
+    );
     if (messenger == null) return;
     messenger.clearSnackBars();
     if ((title != null || message.length > _longestHere) && onAction == null) {

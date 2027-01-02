@@ -25,21 +25,24 @@ abstract final class FqFormErrors {
   /// Waits for the frame that draws the errors, then reveals the first
   /// one under [context]. Does nothing when no field has an error.
   static void revealFirst(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!context.mounted) return;
-      final anchor = _first(context);
-      if (anchor == null) return;
-      final still = MediaQuery.disableAnimationsOf(context);
-      unawaited(
-        Scrollable.ensureVisible(
-          anchor,
-          alignment: 0.2,
-          duration: still ? Duration.zero : const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-        ),
-      );
-      _editableIn(anchor)?.focusNode.requestFocus();
-    });
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        final anchor = _first(context);
+        if (anchor == null) return;
+        final still = MediaQuery.disableAnimationsOf(context);
+        unawaited(
+          Scrollable.ensureVisible(
+            anchor,
+            alignment: 0.2,
+            duration: still ? Duration.zero : const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+          ),
+        );
+        _editableIn(anchor)?.focusNode.requestFocus();
+      })
+      // A second save with the same errors draws nothing new by itself.
+      ..ensureVisualUpdate();
   }
 
   /// The first [FqErrorAnchor] under [root], depth first.
