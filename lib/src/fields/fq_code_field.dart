@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../text/fq_digits.dart';
 import '../theme/fq_colors.dart';
 import '../theme/fq_tokens.dart';
-import '../theme/fq_typography.dart';
+import 'fq_digit_boxes.dart';
 import 'fq_form_errors.dart';
 
 /// A short code of digits, one box for each. It is one field underneath, so
@@ -44,8 +44,6 @@ class _FqCodeFieldState extends State<FqCodeField> {
   final TextEditingController _controller = TextEditingController();
   final FocusNode _focus = FocusNode();
 
-  static const double _height = 60;
-
   @override
   void dispose() {
     _controller.dispose();
@@ -57,7 +55,6 @@ class _FqCodeFieldState extends State<FqCodeField> {
   Widget build(BuildContext context) {
     final colors = FqColors.of(context);
     final error = widget.errorText;
-    final height = MediaQuery.textScalerOf(context).scale(_height);
     return FqErrorAnchor(
       hasError: error != null,
       child: Column(
@@ -71,8 +68,12 @@ class _FqCodeFieldState extends State<FqCodeField> {
                     _controller,
                     _focus,
                   ]),
-                  builder: (context, _) =>
-                      _boxes(colors, height, error != null),
+                  builder: (context, _) => FqDigitBoxes(
+                    typed: _controller.text,
+                    length: widget.length,
+                    hasFocus: _focus.hasFocus,
+                    isWrong: error != null,
+                  ),
                 ),
               ),
               // The field itself: takes every tap and key, and draws nothing.
@@ -128,42 +129,6 @@ class _FqCodeFieldState extends State<FqCodeField> {
           ],
         ],
       ),
-    );
-  }
-
-  Widget _boxes(FqColors colors, double height, bool wrong) {
-    final typed = _controller.text;
-    return Row(
-      textDirection: TextDirection.ltr,
-      children: <Widget>[
-        for (var i = 0; i < widget.length; i++) ...<Widget>[
-          if (i > 0) const SizedBox(width: FqSpacing.s2),
-          Expanded(
-            child: Container(
-              height: height,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: FqRadii.mdAll,
-                border: _focus.hasFocus && i == typed.length
-                    ? Border.all(color: colors.primary, width: 2)
-                    : Border.all(color: wrong ? colors.dangerInk : colors.line),
-              ),
-              // Smaller where many boxes and large text leave it no room.
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  i < typed.length ? typed[i] : '',
-                  style: FqTypography.amountStat.copyWith(
-                    color: colors.ink,
-                    fontSize: 24,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ],
     );
   }
 }

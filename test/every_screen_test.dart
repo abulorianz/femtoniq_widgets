@@ -77,6 +77,14 @@ final Map<String, Widget Function()> _widgets = <String, Widget Function()>{
   ),
   'code field': () =>
       FqCodeField(label: _long, length: 8, errorText: _long, onChanged: (_) {}),
+  'passcode in boxes': () => FqPasscodeField(
+    label: _long,
+    showLabel: 'إظهار',
+    hideLabel: 'إخفاء',
+    look: FqPasscodeLook.boxes,
+    errorText: _long,
+    onChanged: (_) {},
+  ),
   'passcode field': () => FqPasscodeField(
     label: 'الرمز',
     showLabel: 'إظهار',
