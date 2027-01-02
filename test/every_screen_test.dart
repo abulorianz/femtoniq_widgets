@@ -111,6 +111,99 @@ final Map<String, Widget Function()> _widgets = <String, Widget Function()>{
     onColor: (_) {},
     onIcon: (_) {},
   ),
+  'list item': () => FqListItem(
+    leading: const FqAvatar.text('علي حسين'),
+    content: const FqListContent(
+      title: _long,
+      titleMaxLines: null,
+      subtitle: _long,
+      subtitleMaxLines: null,
+      archivedLabel: 'مؤرشف',
+      note: _long,
+    ),
+    trailing: const FqListTrailing(headline: '125,000,000', subHeadline: _long),
+    footer: FqButton(label: _long, onPressed: () {}),
+    onTap: () {},
+  ),
+  'list header': () => FqListHeader(
+    countLabel: '214',
+    filters: <Widget>[
+      FqFilterChip(label: 'مفتوحة', selected: true, onSelected: (_) {}),
+    ],
+    clearLabel: 'مسح',
+    onClearAll: () {},
+  ),
+  for (final tone in FqTone.values) ...<String, Widget Function()>{
+    'pill ${tone.name}': () => FqPill(label: _long, tone: tone),
+    'info box ${tone.name}': () =>
+        FqInfoBox(title: 'عنوان:', text: _long, tone: tone),
+    'action tile ${tone.name}': () => FqActionTile(
+      label: _long,
+      note: _long,
+      icon: Icons.add,
+      tone: tone,
+      onTap: () {},
+    ),
+  },
+  'section card': () => FqSectionCard(
+    title: _long,
+    caption: _long,
+    action: FqButton(
+      label: 'إضافة',
+      variant: FqButtonVariant.text,
+      onPressed: () {},
+    ),
+    child: const Text(_long),
+  ),
+  'settings group': () => FqSettingsGroup(
+    title: _long,
+    children: <Widget>[
+      FqSettingsRow(
+        icon: Icons.language,
+        label: _long,
+        value: _long,
+        onTap: () {},
+      ),
+    ],
+  ),
+  'empty view': () => FqEmptyView(
+    icon: Icons.inbox_outlined,
+    title: _long,
+    message: _long,
+    actionLabel: _long,
+    onAction: () {},
+  ),
+  'error view': () => FqErrorView(
+    title: _long,
+    message: _long,
+    retryLabel: _long,
+    onRetry: () {},
+  ),
+  'meter row': () => const FqMeterRow(
+    label: _long,
+    value: '125,000,000',
+    share: 0.5,
+    caption: _long,
+  ),
+  'split bar': () => FqSplitBar(
+    parts: <FqSplitPart>[
+      FqSplitPart(
+        label: _long,
+        value: '125,000,000',
+        share: 1,
+        hue: FqHue.primary,
+        onTap: () {},
+      ),
+    ],
+  ),
+  'stat card': () => FqStatCard(
+    label: 'العدد',
+    value: '125',
+    unit: 'kg',
+    caption: 'اليوم',
+    icon: Icons.tag,
+    onTap: () {},
+  ),
   'balanced text': () => const FqBalancedText(_long),
   'end row': () =>
       FqEndRow(content: const Text(_long), end: const Text('125,000,000')),
