@@ -11,3 +11,7 @@ Not published. The widgets arrive group by group before 0.1.0. So far:
 - `FqTone`, `FqHue` and `FqShake`.
 - Fields: `FqTextField`, `FqField`, `FqMoneyField`, `FqDateField`, `FqCodeField`, `FqPasscodeField`, `FqComboBox`, `FqAppearanceField`, and `FqFormErrors` to reach the first wrong one.
 - `FqIpv4Formatter`.
+- Lists: `FqListItem` with its content, end and swipes, and `FqListHeader`.
+- Cards: `FqSectionCard`, `FqSettingsGroup`, `FqStatCard`, `FqInfoBox`, and `FqActionTile`.
+- Small marks and bars: `FqAvatar`, `FqPill`, `FqMeterRow`, `FqSplitBar`.
+- States: `FqEmptyView`, `FqErrorView`, `FqShimmer` with `FqSkeletonBlock`.
