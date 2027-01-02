@@ -204,6 +204,22 @@ final Map<String, Widget Function()> _widgets = <String, Widget Function()>{
     icon: Icons.tag,
     onTap: () {},
   ),
+  'tile grid': () => FqTileGrid(
+    children: <Widget>[
+      for (var i = 0; i < 6; i++)
+        FqPlaceTile(
+          label: 'مكان باسم طويل',
+          icon: Icons.place,
+          selected: i == 0,
+          badge: 120,
+          onTap: () {},
+        ),
+    ],
+  ),
+  'two panes': () => const FqTwoPanes(
+    start: FqInfoBox(text: _long),
+    end: FqInfoBox(text: _long),
+  ),
   'balanced text': () => const FqBalancedText(_long),
   'end row': () =>
       FqEndRow(content: const Text(_long), end: const Text('125,000,000')),

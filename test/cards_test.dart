@@ -185,4 +185,13 @@ void main() {
       expect(fill.right, bar.right);
     }
   });
+
+  testWidgets('a message over a wide box keeps its lines short', (
+    tester,
+  ) async {
+    final words = List<String>.filled(60, 'sentence').join(' ');
+    await pumpIn(tester, FqInfoBox(text: words), size: const Size(1900, 800));
+    expect(tester.getSize(find.byType(FqInfoBox)).width, 1900);
+    expect(tester.getSize(find.text(words)).width, lessThan(560));
+  });
 }
