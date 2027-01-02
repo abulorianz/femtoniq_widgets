@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../text/fq_calendar.dart';
 import '../theme/fq_colors.dart';
 import '../theme/fq_tokens.dart';
+import '../theme/fq_typography.dart';
 import 'fq_form_errors.dart';
 import 'fq_text_field.dart';
 
@@ -59,20 +61,67 @@ class FqDateField extends StatelessWidget {
     final initial = start.isBefore(firstDate)
         ? firstDate
         : (start.isAfter(lastDate) ? lastDate : start);
+    final localizations = MaterialLocalizations.of(context);
+    const calendar = FqCalendar();
+    String write(DateTime day) =>
+        calendar.formatCompactDate(day, localizations);
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
       firstDate: firstDate,
       lastDate: lastDate,
       helpText: label,
+      calendarDelegate: calendar,
+      // Flutter says that a typed day is wrong, and not what would be right.
+      errorFormatText:
+          '${localizations.invalidDateFormatLabel}\n'
+          '${calendar.dateHelpText(localizations)}',
+      errorInvalidText:
+          '${localizations.dateOutOfRangeLabel}\n'
+          '${write(firstDate)} – ${write(lastDate)}',
       // Its days stand in cells of one size: a larger text would cut the second
-      // digit, and 17 would read as 1.
-      builder: (context, child) =>
-          MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: child!),
+      // digit, and 17 would read as 1. With a smaller one Flutter shrinks the
+      // dialog and not what is in it, which squeezes the field.
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        minScaleFactor: 1,
+        maxScaleFactor: 1.3,
+        child: _withRoom(context, child!),
+      ),
     );
     if (picked != null) {
       onChanged(DateUtils.dateOnly(picked));
     }
+  }
+
+  /// Makes room in the typing mode, whose parts have a fixed height.
+  ///
+  /// On a phone on its side its head is low and narrow, and Flutter writes it in
+  /// `headlineSmall` whatever the theme of the calendar says: in its own size
+  /// the month would be cut. The field is lower, for the two lines of a message.
+  Widget _withRoom(BuildContext context, Widget child) {
+    final theme = Theme.of(context);
+    final texts = theme.textTheme;
+    final calendar = theme.datePickerTheme;
+    final field =
+        calendar.inputDecorationTheme ?? const InputDecorationThemeData();
+    return Theme(
+      data: theme.copyWith(
+        textTheme: texts.copyWith(
+          headlineSmall: texts.headlineSmall?.copyWith(
+            fontSize: FqTypography.heading.fontSize,
+            height: FqTypography.heading.height,
+          ),
+        ),
+        datePickerTheme: calendar.copyWith(
+          inputDecorationTheme: InputDecorationTheme(
+            data: field.copyWith(
+              contentPadding: const EdgeInsets.all(FqSpacing.s3),
+            ),
+          ),
+        ),
+      ),
+      child: child,
+    );
   }
 
   @override

@@ -779,4 +779,29 @@ void main() {
     await closed;
     expect(left, isEmpty);
   });
+
+  for (final platform in <TargetPlatform>[
+    TargetPlatform.android,
+    TargetPlatform.windows,
+  ]) {
+    testWidgets('without a font of its own, an app has one font on '
+        '${platform.name}', (tester) async {
+      debugDefaultTargetPlatformOverride = platform;
+      final theme = FqTheme.from(
+        brightness: Brightness.light,
+        colors: lightColors,
+      );
+      final family = theme.textTheme.bodyMedium!.fontFamily;
+      debugDefaultTargetPlatformOverride = null;
+      expect(family, isNotNull);
+      expect(
+        theme.filledButtonTheme.style!.textStyle!
+            .resolve(const <WidgetState>{})!
+            .fontFamily,
+        family,
+      );
+      expect(theme.appBarTheme.titleTextStyle!.fontFamily, family);
+      expect(theme.datePickerTheme.headerHeadlineStyle!.fontFamily, family);
+    });
+  }
 }

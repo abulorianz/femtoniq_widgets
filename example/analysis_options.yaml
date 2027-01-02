@@ -1,0 +1,11 @@
+analyzer:
+  exclude:
+    - android/**
+    - web/**
+    - windows/**
+include: ../analysis_options.yaml
+
+linter:
+  rules:
+    # An app, and not a package: nobody reads its members from outside.
+    public_member_api_docs: false

@@ -12,6 +12,13 @@ topics:
   - design-system
   - rtl
   - arabic
+screenshots:
+  - description: Buttons, lists, cards and choices in Arabic, light.
+    path: screenshots/arabic.png
+  - description: Fields, lists, cards and a sheet in English, dark.
+    path: screenshots/english_dark.png
+  - description: The side menu and the cards on a desktop.
+    path: screenshots/desktop.png
 # Taken out in the pull request of the first release, so that nothing is
 # published by mistake.
 publish_to: none

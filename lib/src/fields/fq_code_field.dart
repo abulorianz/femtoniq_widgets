@@ -18,6 +18,7 @@ class FqCodeField extends StatefulWidget {
     required this.onChanged,
     this.errorText,
     this.enabled = true,
+    this.autofocus = true,
     super.key,
   });
 
@@ -32,6 +33,10 @@ class FqCodeField extends StatefulWidget {
 
   /// Whether it can be typed in.
   final bool enabled;
+
+  /// Whether it takes the cursor when it comes on screen, as the one thing to
+  /// fill in on most pages that have it.
+  final bool autofocus;
 
   /// Told what is typed, each time it changes.
   final ValueChanged<String> onChanged;
@@ -82,7 +87,7 @@ class _FqCodeFieldState extends State<FqCodeField> {
                   controller: _controller,
                   focusNode: _focus,
                   enabled: widget.enabled,
-                  autofocus: true,
+                  autofocus: widget.autofocus,
                   keyboardType: TextInputType.number,
                   textInputAction: TextInputAction.done,
                   autofillHints: const <String>[AutofillHints.oneTimeCode],

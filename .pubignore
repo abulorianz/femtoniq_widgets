@@ -1,5 +1,6 @@
-# Takes the place of .gitignore when publishing.
+# What is in .gitignore, which this file takes the place of.
 .dart_tool/
+.packages
 build/
 doc/api/
 coverage/
@@ -9,10 +10,14 @@ pubspec.lock
 .env*
 .idea/
 *.iml
-
-# What only the work on the package needs stays in the repository.
+# Of no use to who depends on the package.
 .github/
-.gitattributes
 AGENTS.md
 test/
 tool/
+# The example is its Dart code. The rest is in the repository.
+example/android/
+example/web/
+example/windows/
+example/test/
+example/.metadata

@@ -22,3 +22,12 @@ Not published. The widgets arrive group by group before 0.1.0. So far:
 - Fixed in a third review: cards of one height that cut their words, a dialog that left an object in memory for every frame it opened in, choices that arrived after their list was opened, a form without groups, and a first value that was not written as a typed one.
 - `FqPasscodeField` has two looks, `FqPasscodeLook.field` and `FqPasscodeLook.boxes`. The first is the one it has unless told otherwise, and now looks like the other fields.
 - The field of a dialog looks like a field on a page.
+- `FqCodeField.autofocus`, to leave the cursor where it is.
+- An example that shows every widget, in Arabic and English, light and dark.
+- Fixed: in an app without a font of its own, buttons had another font than the page.
+- Fixed: the Arabic calendar wrote `١٥` in its head over days written `15`, and refused every date that was typed in it.
+- A date is typed without its marks, `20012027`, since the number keys of many phones have none.
+- Fixed: with the phone's text set small, the calendar squeezed its days, and its field under a message.
+- Fixed: on a phone on its side the head of the calendar cut its month while a date was typed.
+- Fixed: the empty field of the Arabic calendar asked for `yyyy/mm/dd` and took the day first.
+- A date that is refused says what is taken: the order of its parts, or the first and the last day.

@@ -84,13 +84,14 @@ void main() {
         }
       });
 
-      test('a theme without a font names none of its own', () {
+      test('a theme without a font has the one that Flutter gives', () {
         final plain = _theme(brightness, hasFont: false);
-        expect(plain.appBarTheme.titleTextStyle!.fontFamily, isNull);
-        expect(
-          plain.textTheme.bodyMedium!.fontFamily,
-          ThemeData(brightness: brightness).textTheme.bodyMedium!.fontFamily,
-        );
+        final usual = ThemeData(brightness: brightness)
+            .textTheme
+            .bodyMedium!
+            .fontFamily;
+        expect(plain.appBarTheme.titleTextStyle!.fontFamily, usual);
+        expect(plain.textTheme.bodyMedium!.fontFamily, usual);
       });
 
       testWidgets('a floating label is drawn at the caption size', (
