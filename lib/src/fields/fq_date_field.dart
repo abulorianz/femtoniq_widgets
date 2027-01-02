@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../text/fq_calendar.dart';
 import '../theme/fq_colors.dart';
 import '../theme/fq_tokens.dart';
 import 'fq_form_errors.dart';
@@ -65,6 +66,7 @@ class FqDateField extends StatelessWidget {
       firstDate: firstDate,
       lastDate: lastDate,
       helpText: label,
+      calendarDelegate: const FqCalendar(),
       // Its days stand in cells of one size: a larger text would cut the second
       // digit, and 17 would read as 1.
       builder: (context, child) =>

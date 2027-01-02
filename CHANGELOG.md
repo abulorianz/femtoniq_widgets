@@ -25,3 +25,4 @@ Not published. The widgets arrive group by group before 0.1.0. So far:
 - `FqCodeField.autofocus`, to leave the cursor where it is.
 - An example that shows every widget, in Arabic and English, light and dark.
 - Fixed: in an app without a font of its own, buttons had another font than the page.
+- Fixed: the Arabic calendar wrote `١٥` in its head over days written `15`, and refused every date that was typed in it.
