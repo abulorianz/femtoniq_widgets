@@ -1,6 +1,9 @@
 /// The files of `lib/` that may hold a [ValueNotifier] for a widget's own small
 /// state. A new one is added here on purpose, in the change that needs it.
-const Set<String> filesWithNotifiers = <String>{};
+const Set<String> filesWithNotifiers = <String>{
+  'lib/src/fields/fq_combo_box.dart',
+  'lib/src/fields/fq_passcode_field.dart',
+};
 
 /// The packages that `lib/` may import.
 const Set<String> allowedPackages = <String>{
