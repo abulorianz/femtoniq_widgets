@@ -5,7 +5,9 @@ Not published. The widgets arrive group by group before 0.1.0. So far:
 - `FqTheme`, `FqColors` and `FqTypography`: a theme from the app's own colors and font.
 - `FqSpacing`, `FqRadii`, `FqSizes` and `FqSizeClass`.
 - Buttons: `FqButton`, `FqButtonPair`.
-- Choices: `FqSegmented`, `FqChoiceTile`, `FqFilterChip`, `FqSwitchCard`.
+- Choices: `FqSegmented`, `FqChoiceTile`, `FqFilterChip`, `FqFilterRow`, `FqChoiceBar`, `FqSwitchCard`, `FqSwitchRow`.
 - Layout: `FqFlow`, `FqFormColumns`, `FqAdaptiveColumns`, `FqEndRow`.
 - Text: `FqBalancedText`, `FqDigitsFormatter`, `FqNumberFormatter`, `fqTextDirection`.
 - `FqTone`, `FqHue` and `FqShake`.
+- Fields: `FqTextField`, `FqField`, `FqMoneyField`, `FqDateField`, `FqCodeField`, `FqPasscodeField`, `FqComboBox`, `FqAppearanceField`, and `FqFormErrors` to reach the first wrong one.
+- `FqIpv4Formatter`.
