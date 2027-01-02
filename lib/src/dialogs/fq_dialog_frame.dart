@@ -21,26 +21,49 @@ Future<T?> fqOpenDialog<T>(
     // The same black in both themes.
     barrierColor: Colors.black54,
     transitionDuration: still ? Duration.zero : _openDuration,
-    transitionBuilder: (_, animation, _, child) => still
-        ? child
-        : FadeTransition(
-            opacity: animation,
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 0.9, end: 1).animate(
-                CurvedAnimation(
-                  parent: animation,
-                  curve: Curves.easeOutBack,
-                  reverseCurve: Curves.easeIn,
-                ),
-              ),
-              child: child,
-            ),
-          ),
+    transitionBuilder: (_, animation, _, child) =>
+        still ? child : _Opening(animation: animation, child: child),
     pageBuilder: (dialogContext, _, _) => builder(dialogContext),
   );
 }
 
 const Duration _openDuration = Duration(milliseconds: 200);
+
+/// Scales and fades a dialog in. The curve is made once and let go with the
+/// dialog, where the builder of the route would make one for every frame.
+class _Opening extends StatefulWidget {
+  const _Opening({required this.animation, required this.child});
+
+  final Animation<double> animation;
+  final Widget child;
+
+  @override
+  State<_Opening> createState() => _OpeningState();
+}
+
+class _OpeningState extends State<_Opening> {
+  late final CurvedAnimation _curve = CurvedAnimation(
+    parent: widget.animation,
+    curve: Curves.easeOutBack,
+    reverseCurve: Curves.easeIn,
+  );
+  late final Animation<double> _scale = Tween<double>(
+    begin: 0.9,
+    end: 1,
+  ).animate(_curve);
+
+  @override
+  void dispose() {
+    _curve.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+    opacity: widget.animation,
+    child: ScaleTransition(scale: _scale, child: widget.child),
+  );
+}
 
 /// The look of every dialog: the tone's icon in a circle, a bold centred
 /// title, and the buttons stacked full width.

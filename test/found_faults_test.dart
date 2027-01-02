@@ -1,4 +1,5 @@
 import 'package:femtoniq_widgets/femtoniq_widgets.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -632,5 +633,150 @@ void main() {
     );
     // Past this, a day of two digits loses its second one on a small phone.
     expect(day.textScaler.scale(10), lessThanOrEqualTo(13));
+  });
+
+  for (final text in <String>[
+    'short',
+    List<String>.filled(60, 'word').join(' '),
+  ]) {
+    testWidgets('a note beside a card is as tall as its words need, '
+        '${text.length} letters', (tester) async {
+      await pumpIn(
+        tester,
+        SingleChildScrollView(
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Expanded(child: FqInfoBox(text: text)),
+                Expanded(
+                  child: FqSectionCard(
+                    title: 'group',
+                    caption: text,
+                    child: const Text('inside'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        size: const Size(1900, 800),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a form without groups yet is an empty one', (tester) async {
+    await pumpIn(tester, const FqFormColumns(groups: <List<Widget>>[]));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('what a field starts with is written as what is typed', (
+    tester,
+  ) async {
+    for (final (field, shown) in <(Widget, String)>[
+      (
+        FqField(
+          label: 'x',
+          kind: FqFieldKind.whole,
+          initialValue: '٢٥',
+          onChanged: (_) {},
+        ),
+        '25',
+      ),
+      (
+        FqField(label: 'x', initialValue: 'شارع ٢٥', onChanged: (_) {}),
+        'شارع 25',
+      ),
+      (
+        FqTextField(
+          label: 'x',
+          number: FqNumberKind.decimal,
+          initialValue: '1,500.5',
+          onChanged: (_) {},
+        ),
+        '1500.5',
+      ),
+      (FqTextField(label: 'x', initialValue: '٢٥', onChanged: (_) {}), '25'),
+    ]) {
+      await pumpIn(tester, KeyedSubtree(key: UniqueKey(), child: field));
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        shown,
+      );
+    }
+  });
+
+  testWidgets('an amount below zero is not shown as one above it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: lightTheme,
+        home: Material(
+          child: FqMoneyField(
+            label: 'x',
+            unit: 'IQD',
+            initialValue: '-500',
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isAssertionError);
+  });
+
+  testWidgets('choices that arrive while the list is open are shown', (
+    tester,
+  ) async {
+    final options = ValueNotifier<List<(int, String)>>(const <(int, String)>[]);
+    addTearDown(options.dispose);
+    await pumpIn(
+      tester,
+      ValueListenableBuilder<List<(int, String)>>(
+        valueListenable: options,
+        builder: (_, options, _) => FqComboBox<int>(
+          label: 'x',
+          options: options,
+          searchLabel: 'search',
+          emptyLabel: 'nothing',
+          onChanged: (_) {},
+        ),
+      ),
+    );
+    await tester.tap(find.byIcon(Icons.expand_more));
+    await tester.pumpAndSettle();
+    expect(find.text('nothing'), findsOneWidget);
+    options.value = const <(int, String)>[(1, 'first'), (2, 'second')];
+    await tester.pumpAndSettle();
+    expect(find.text('first'), findsOneWidget);
+    await tester.enterText(find.byType(EditableText), 'sec');
+    await tester.pumpAndSettle();
+    expect(find.text('first'), findsNothing);
+    expect(find.text('second'), findsOneWidget);
+  });
+
+  testWidgets('a dialog leaves nothing behind it', (tester) async {
+    final left = <Object>{};
+    void listen(ObjectEvent event) {
+      if (event.object is! CurvedAnimation) return;
+      if (event is ObjectCreated) left.add(event.object);
+      if (event is ObjectDisposed) left.remove(event.object);
+    }
+
+    await pumpIn(tester, const SizedBox.shrink());
+    FlutterMemoryAllocations.instance.addListener(listen);
+    addTearDown(() => FlutterMemoryAllocations.instance.removeListener(listen));
+    final closed = FqDialogs.notice(
+      tester.element(find.byType(Scaffold)),
+      title: 'title',
+      message: 'message',
+      closeLabel: 'close',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('close'));
+    await tester.pumpAndSettle();
+    await closed;
+    expect(left, isEmpty);
   });
 }

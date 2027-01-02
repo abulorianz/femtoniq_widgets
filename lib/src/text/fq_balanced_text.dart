@@ -136,6 +136,15 @@ class _RenderBalanced extends RenderShiftedBox {
     );
   }
 
+  /// As tall as it will be drawn: in lines no longer than [longest].
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      computeDryLayout(BoxConstraints(maxWidth: width)).height;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      computeMinIntrinsicHeight(width);
+
   @override
   Size computeDryLayout(BoxConstraints constraints) => constraints.constrain(
     child!.getDryLayout(BoxConstraints(maxWidth: _roomIn(constraints))),

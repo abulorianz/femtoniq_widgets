@@ -99,8 +99,24 @@ class FqField extends StatefulWidget {
 
 class _FqFieldState extends State<FqField> {
   late final TextEditingController _controller = TextEditingController(
-    text: widget.initialValue ?? '',
+    text: _initialText(),
   );
+
+  /// The first text, as it would be if it were typed.
+  String _initialText() {
+    final initial = widget.initialValue ?? '';
+    final number = _numberKind;
+    return number == null
+        ? FqDigitsFormatter.normalize(initial)
+        : FqNumberFormatter.clean(initial, number);
+  }
+
+  FqNumberKind? get _numberKind => switch (widget.kind) {
+    FqFieldKind.number => FqNumberKind.decimal,
+    FqFieldKind.whole => FqNumberKind.whole,
+    FqFieldKind.phone => FqNumberKind.phone,
+    FqFieldKind.text || FqFieldKind.ipv4 || FqFieldKind.multiline => null,
+  };
 
   @override
   void dispose() {
@@ -116,12 +132,7 @@ class _FqFieldState extends State<FqField> {
     final helper = widget.helperText;
     final optional = widget.optionalLabel;
     final icon = widget.prefixIcon;
-    final numberKind = switch (widget.kind) {
-      FqFieldKind.number => FqNumberKind.decimal,
-      FqFieldKind.whole => FqNumberKind.whole,
-      FqFieldKind.phone => FqNumberKind.phone,
-      FqFieldKind.text || FqFieldKind.ipv4 || FqFieldKind.multiline => null,
-    };
+    final numberKind = _numberKind;
     final address = widget.kind == FqFieldKind.ipv4;
     final digits = numberKind != null || address;
     // Digits read left to right, on the side the app's language starts.

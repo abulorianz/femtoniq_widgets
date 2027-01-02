@@ -169,9 +169,17 @@ class _ComboFieldState<T> extends State<_ComboField<T>> {
     Set<T>.of(widget.combo.values),
   );
 
+  /// What the open list shows: it stands on a page of its own, which does not
+  /// hear of a change here by itself.
+  late final ValueNotifier<FqComboBox<T>> _shownCombo =
+      ValueNotifier<FqComboBox<T>>(widget.combo);
+
   @override
   void didUpdateWidget(covariant _ComboField<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _shownCombo.value = widget.combo;
+    });
     // A new choice from the app; ticks in progress stay otherwise.
     final now = widget.combo.values;
     if (now.length != oldWidget.combo.values.length ||
@@ -185,6 +193,7 @@ class _ComboFieldState<T> extends State<_ComboField<T>> {
     _search.dispose();
     _field.dispose();
     _ticked.dispose();
+    _shownCombo.dispose();
     super.dispose();
   }
 
@@ -251,9 +260,7 @@ class _ComboFieldState<T> extends State<_ComboField<T>> {
                 viewShape: const RoundedRectangleBorder(
                   borderRadius: FqRadii.mdAll,
                 ),
-                viewBuilder: combo.action == null && !combo.multi
-                    ? null
-                    : _withButton,
+                viewBuilder: (_) => _list(),
                 // Ticks left without the button are not a choice.
                 viewOnClose: () =>
                     _ticked.value = Set<T>.of(widget.combo.values),
@@ -302,9 +309,8 @@ class _ComboFieldState<T> extends State<_ComboField<T>> {
                     ),
                   ),
                 ),
-                suggestionsBuilder: (context, controller) => combo.multi
-                    ? _multiRows(controller.text)
-                    : _singleRows(controller.text),
+                // The list is drawn by [_list], which hears of more than the search.
+                suggestionsBuilder: (_, _) => const <Widget>[],
               ),
             ),
           ),
@@ -323,25 +329,31 @@ class _ComboFieldState<T> extends State<_ComboField<T>> {
     );
   }
 
-  /// The list, and under it a button that stays in reach while it scrolls: the
-  /// end of several choices, or the action of a single one.
-  Widget _withButton(Iterable<Widget> rows) {
-    final list = rows.toList();
-    return Builder(
-      builder: (context) => Column(
+  /// The choices found, and under them a button that stays in reach while they
+  /// scroll: the end of several choices, or the action of a single one.
+  Widget _list() => ListenableBuilder(
+    listenable: Listenable.merge(<Listenable>[_search, _shownCombo]),
+    builder: (context, _) {
+      final combo = widget.combo;
+      final list = ListView(
+        padding: EdgeInsets.zero,
+        children: combo.multi
+            ? _multiRows(_search.text)
+            : _singleRows(_search.text),
+      );
+      if (combo.action == null && !combo.multi) return list;
+      return Column(
         children: <Widget>[
-          Expanded(
-            child: ListView(padding: EdgeInsets.zero, children: list),
-          ),
+          Expanded(child: list),
           Divider(height: 1, color: FqColors.of(context).line),
           Padding(
             padding: const EdgeInsets.all(FqSpacing.s3),
             child: _button(),
           ),
         ],
-      ),
-    );
-  }
+      );
+    },
+  );
 
   Widget _button() {
     final combo = widget.combo;

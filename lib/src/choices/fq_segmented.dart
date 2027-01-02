@@ -6,6 +6,8 @@ import '../theme/fq_tokens.dart';
 
 /// A labelled choice of a few options in one bar. Always with its label, so the
 /// options never stand alone. The app holds the choice.
+///
+/// It measures the room it gets, so it cannot stand in an [IntrinsicHeight].
 class FqSegmented<T> extends StatelessWidget {
   /// A bar of [options].
   const FqSegmented({
