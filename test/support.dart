@@ -1,5 +1,7 @@
 import 'package:femtoniq_widgets/femtoniq_widgets.dart';
-import 'package:flutter/painting.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The screens every widget is checked on.
 const List<Size> viewports = <Size>[
@@ -72,3 +74,50 @@ const FqColors darkColors = FqColors(
   buttonFill: Color(0xFF2F55D0),
   buttonInk: Color(0xFFFFFFFF),
 );
+
+/// The theme of [lightColors].
+final ThemeData lightTheme = FqTheme.from(
+  brightness: Brightness.light,
+  colors: lightColors,
+);
+
+/// The theme of [darkColors].
+final ThemeData darkTheme = FqTheme.from(
+  brightness: Brightness.dark,
+  colors: darkColors,
+);
+
+/// Shows [child] on a page of [size], right to left unless told otherwise.
+Future<void> pumpIn(
+  WidgetTester tester,
+  Widget child, {
+  Size size = const Size(390, 844),
+  double scale = 1,
+  TextDirection direction = TextDirection.rtl,
+  ThemeData? theme,
+}) async {
+  tester.view
+    ..physicalSize = size
+    ..devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = scale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearAllTestValues);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: theme ?? lightTheme,
+      home: Directionality(
+        textDirection: direction,
+        child: child is Scaffold ? child : Scaffold(body: child),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Every text on the page that is drawn without its end.
+List<String> cutTexts(WidgetTester tester) => <String>[
+  for (final text in tester.renderObjectList<RenderParagraph>(
+    find.byType(RichText),
+  ))
+    if (text.didExceedMaxLines) text.text.toPlainText(),
+];
