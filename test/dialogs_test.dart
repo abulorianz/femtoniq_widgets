@@ -652,4 +652,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(Dialog), findsNothing);
   });
+
+  testWidgets('a field in a dialog has the ground and the corners of a field '
+      'on a page', (tester) async {
+    await pumpIn(tester, FqTextField(label: 'x', onChanged: (_) {}));
+    final onPage = tester.widget<TextField>(find.byType(TextField)).decoration!;
+    final page = tester.element(find.byType(Scaffold));
+    for (final open in <Future<Object?> Function()>[
+      () => FqDialogs.secret(
+        page,
+        title: 'title',
+        message: 'message',
+        fieldLabel: 'field',
+        confirmLabel: 'confirm',
+        cancelLabel: 'cancel',
+      ),
+      () => FqDialogs.textInput(
+        page,
+        title: 'title',
+        fieldLabel: 'field',
+        confirmLabel: 'confirm',
+        cancelLabel: 'cancel',
+        requiredMessage: 'needed',
+      ),
+    ]) {
+      unawaited(open());
+      await tester.pumpAndSettle();
+      final inDialog = tester
+          .widget<TextField>(
+            find.descendant(
+              of: find.byType(Dialog),
+              matching: find.byType(TextField),
+            ),
+          )
+          .decoration!;
+      expect(inDialog.fillColor, onPage.fillColor);
+      expect(inDialog.enabledBorder, onPage.enabledBorder);
+      expect(inDialog.focusedBorder, onPage.focusedBorder);
+      expect(inDialog.errorBorder, onPage.errorBorder);
+      await tester.tap(find.text('cancel'));
+      await tester.pumpAndSettle();
+    }
+  });
 }

@@ -21,3 +21,4 @@ Not published. The widgets arrive group by group before 0.1.0. So far:
 - Fixed too: a calendar that showed one digit of a day at a large text size, a list of several choices that built every row and hid its button, a mark that could not be seen on a filter, and odd input that stopped a page.
 - Fixed in a third review: cards of one height that cut their words, a dialog that left an object in memory for every frame it opened in, choices that arrived after their list was opened, a form without groups, and a first value that was not written as a typed one.
 - `FqPasscodeField` has two looks, `FqPasscodeLook.field` and `FqPasscodeLook.boxes`. The first is the one it has unless told otherwise, and now looks like the other fields.
+- The field of a dialog looks like a field on a page.
