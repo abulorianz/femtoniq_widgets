@@ -24,9 +24,15 @@ abstract final class FqTheme {
 
     // A bar, a button and the date picker take their style whole and inherit
     // nothing, so the font is written into it.
-    TextStyle withFont(TextStyle style) => style.copyWith(
+    // Without one from the app, it is the one that Flutter gives every other
+    // text on this platform.
+    final usual = ThemeData(
       fontFamily: fontFamily,
       fontFamilyFallback: fontFamilyFallback,
+    ).textTheme.bodyMedium;
+    TextStyle withFont(TextStyle style) => style.copyWith(
+      fontFamily: usual?.fontFamily,
+      fontFamilyFallback: usual?.fontFamilyFallback,
     );
 
     return ThemeData(

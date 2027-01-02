@@ -22,3 +22,6 @@ Not published. The widgets arrive group by group before 0.1.0. So far:
 - Fixed in a third review: cards of one height that cut their words, a dialog that left an object in memory for every frame it opened in, choices that arrived after their list was opened, a form without groups, and a first value that was not written as a typed one.
 - `FqPasscodeField` has two looks, `FqPasscodeLook.field` and `FqPasscodeLook.boxes`. The first is the one it has unless told otherwise, and now looks like the other fields.
 - The field of a dialog looks like a field on a page.
+- `FqCodeField.autofocus`, to leave the cursor where it is.
+- An example that shows every widget, in Arabic and English, light and dark.
+- Fixed: in an app without a font of its own, buttons had another font than the page.

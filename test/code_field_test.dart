@@ -69,4 +69,26 @@ void main() {
     await pump(tester, enabled: false);
     expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
   });
+
+  testWidgets('takes the cursor by itself, unless told not to', (tester) async {
+    for (final autofocus in <bool>[true, false]) {
+      await pumpIn(
+        tester,
+        FqCodeField(
+          key: ValueKey<bool>(autofocus),
+          label: 'code',
+          length: 6,
+          autofocus: autofocus,
+          onChanged: (_) {},
+        ),
+      );
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText))
+            .focusNode
+            .hasFocus,
+        autofocus,
+      );
+    }
+  });
 }
