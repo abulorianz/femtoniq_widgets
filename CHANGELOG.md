@@ -30,3 +30,4 @@ Not published. The widgets arrive group by group before 0.1.0. So far:
 - Fixed: with the phone's text set small, the calendar squeezed its days, and its field under a message.
 - Fixed: on a phone on its side the head of the calendar cut its month while a date was typed.
 - Fixed: the empty field of the Arabic calendar asked for `yyyy/mm/dd` and took the day first.
+- A date that is refused says what is taken: the order of its parts, or the first and the last day.

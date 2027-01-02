@@ -78,7 +78,8 @@ class FqCalendar extends GregorianCalendarDelegate {
   }
 
   /// Three numbers, in the order that the language writes them, with anything
-  /// between them. Null for a day that is not there, such as 30 February.
+  /// between them. Null for a day that is not there, such as 30 February, and
+  /// for a year short of a digit.
   @override
   DateTime? parseCompactDate(
     String? inputString,
@@ -99,6 +100,7 @@ class FqCalendar extends GregorianCalendarDelegate {
     final month = number(FqDatePart.month);
     final day = number(FqDatePart.day);
     if (year == null || month == null || day == null) return null;
+    if (year < 1000) return null;
     final date = DateTime(year, month, day);
     return date.year == year && date.month == month && date.day == day
         ? date

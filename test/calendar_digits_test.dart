@@ -209,6 +209,52 @@ void main() {
     });
   }
 
+  for (final (typed, message) in <(String, String)>[
+    // A year short of a digit is not a year of long ago.
+    ('28/2/025', 'التنسيق غير صالح.\ndd/mm/yyyy'),
+    ('30/2/2027', 'التنسيق غير صالح.\ndd/mm/yyyy'),
+    ('28/2/2025', 'التاريخ خارج النطاق.\n1/1/2026 – 1/1/2030'),
+  ]) {
+    for (final size in const <Size>[Size(390, 844), Size(806, 411)]) {
+      for (final scale in <double>[0.8, 1, 1.3]) {
+        testWidgets('$typed is told what is taken, at ${size.width} and a text '
+            'size of $scale', (tester) async {
+          await _open(tester, 'ar', scale: scale, size: size);
+          await _toTyping(tester);
+          final field = _inDialog(find.byType(EditableText));
+          await tester.enterText(field, typed);
+          await tester.tap(_inDialog(find.byType(TextButton)).last);
+          await tester.pumpAndSettle();
+          final told = _inDialog(find.text(message));
+          expect(told, findsOneWidget);
+          final label = _inDialog(find.text('إدخال التاريخ'));
+          expect(
+            tester.getRect(field).top,
+            greaterThanOrEqualTo(tester.getRect(label).bottom),
+          );
+          if (size.height > size.width) {
+            expect(
+              tester.getRect(label).top,
+              greaterThanOrEqualTo(
+                tester.getRect(_inDialog(find.byType(Divider))).bottom,
+              ),
+            );
+          }
+          expect(
+            tester.getRect(told).top,
+            greaterThanOrEqualTo(tester.getRect(field).bottom),
+          );
+          expect(
+            tester.getRect(told).bottom,
+            lessThanOrEqualTo(
+              tester.getRect(_inDialog(find.byType(TextButton)).last).top,
+            ),
+          );
+        });
+      }
+    }
+  }
+
   testWidgets('a small text leaves the days large enough to press', (
     tester,
   ) async {
