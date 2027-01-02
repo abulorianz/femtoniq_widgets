@@ -49,71 +49,80 @@ class FqStatCard extends StatelessWidget {
     final suffix = unit;
     final note = caption;
     final mark = icon;
-    return Material(
-      color: selected ? colors.soft : colors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: FqRadii.lgAll,
-        side: BorderSide(color: selected ? colors.primary : colors.line),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: FqSpacing.s4,
-            vertical: FqSpacing.s3 + FqSpacing.s0_5,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  if (mark != null) ...<Widget>[
-                    Icon(mark, size: 16, color: colors.muted),
-                    const SizedBox(width: FqSpacing.s1 + 2),
-                  ],
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall?.copyWith(color: colors.muted),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: FqSpacing.s1),
-              Text.rich(
-                TextSpan(
-                  text: value,
-                  children: <InlineSpan>[
-                    if (suffix != null)
-                      TextSpan(
-                        text: ' $suffix',
+    return Semantics(
+      button: onTap != null ? true : null,
+      child: Material(
+        color: selected ? colors.soft : colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: FqRadii.lgAll,
+          side: BorderSide(color: selected ? colors.primary : colors.line),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: FqSpacing.s4,
+              vertical: FqSpacing.s3 + FqSpacing.s0_5,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    if (mark != null) ...<Widget>[
+                      Icon(mark, size: 16, color: colors.muted),
+                      const SizedBox(width: FqSpacing.s1 + 2),
+                    ],
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: text.bodySmall?.copyWith(color: colors.muted),
                       ),
+                    ),
                   ],
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.titleLarge?.copyWith(
-                  color: valueColor ?? colors.ink,
-                  fontFeatures: const <FontFeature>[
-                    FontFeature.tabularFigures(),
-                  ],
-                ),
-              ),
-              if (note != null) ...<Widget>[
                 const SizedBox(height: FqSpacing.s1),
-                Text(
-                  note,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.bodySmall?.copyWith(color: colors.muted),
+                // A figure is never cut: it gets smaller where it has no room.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text.rich(
+                    TextSpan(
+                      text: value,
+                      children: <InlineSpan>[
+                        if (suffix != null)
+                          TextSpan(
+                            text: ' $suffix',
+                            style: text.bodySmall?.copyWith(
+                              color: colors.muted,
+                            ),
+                          ),
+                      ],
+                    ),
+                    maxLines: 1,
+                    style: text.titleLarge?.copyWith(
+                      color: valueColor ?? colors.ink,
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
+                    ),
+                  ),
                 ),
+                if (note != null) ...<Widget>[
+                  const SizedBox(height: FqSpacing.s1),
+                  Text(
+                    note,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodySmall?.copyWith(color: colors.muted),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

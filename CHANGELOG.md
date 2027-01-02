@@ -17,3 +17,4 @@ Not published. The widgets arrive group by group before 0.1.0. So far:
 - States: `FqEmptyView`, `FqErrorView`, `FqShimmer` with `FqSkeletonBlock`.
 - Dialogs: `FqDialogs` for a confirmation, a notice, a choice, a text, a secret, values to copy, and sheets; `FqSnack` for a message.
 - Pages: `FqAppShell` with a side menu, a rail or a bottom bar, `FqAppBar`, `FqPageHeader`, `FqStandardPage`, `FqTwoPanes`, and `FqTileGrid`.
+- Fixed before the first release: what a screen reader hears and can press, a combo box that opened while it was off, fields that a refused save did not reach, a long figure that was cut, secrets that a keyboard could learn, a bottom bar that marked the wrong place, and a page without an action that had no way back to the top.

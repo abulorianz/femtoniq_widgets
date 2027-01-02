@@ -5,6 +5,7 @@ import '../text/fq_digits.dart';
 import '../theme/fq_colors.dart';
 import '../theme/fq_tokens.dart';
 import '../theme/fq_typography.dart';
+import 'fq_form_errors.dart';
 
 /// A short code of digits, one box for each. It is one field underneath, so
 /// a pasted code, the keyboard's own suggestion and a screen reader all work
@@ -57,66 +58,76 @@ class _FqCodeFieldState extends State<FqCodeField> {
     final colors = FqColors.of(context);
     final error = widget.errorText;
     final height = MediaQuery.textScalerOf(context).scale(_height);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Stack(
-          children: <Widget>[
-            ExcludeSemantics(
-              child: ListenableBuilder(
-                listenable: Listenable.merge(<Listenable>[_controller, _focus]),
-                builder: (context, _) => _boxes(colors, height, error != null),
+    return FqErrorAnchor(
+      hasError: error != null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Stack(
+            children: <Widget>[
+              ExcludeSemantics(
+                child: ListenableBuilder(
+                  listenable: Listenable.merge(<Listenable>[
+                    _controller,
+                    _focus,
+                  ]),
+                  builder: (context, _) =>
+                      _boxes(colors, height, error != null),
+                ),
               ),
-            ),
-            // The field itself: takes every tap and key, and draws nothing.
-            Positioned.fill(
-              child: TextField(
-                controller: _controller,
-                focusNode: _focus,
-                enabled: widget.enabled,
-                autofocus: true,
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.done,
-                autofillHints: const <String>[AutofillHints.oneTimeCode],
-                inputFormatters: <TextInputFormatter>[
-                  const FqNumberFormatter(FqNumberKind.whole),
-                  LengthLimitingTextInputFormatter(widget.length),
-                ],
-                showCursor: false,
-                enableInteractiveSelection: true,
-                expands: true,
-                maxLines: null,
-                style: const TextStyle(color: Colors.transparent, fontSize: 1),
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  disabledBorder: InputBorder.none,
-                  filled: false,
-                  contentPadding: EdgeInsets.zero,
-                  hintText: widget.label,
-                  hintStyle: const TextStyle(
+              // The field itself: takes every tap and key, and draws nothing.
+              Positioned.fill(
+                child: TextField(
+                  controller: _controller,
+                  focusNode: _focus,
+                  enabled: widget.enabled,
+                  autofocus: true,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const <String>[AutofillHints.oneTimeCode],
+                  inputFormatters: <TextInputFormatter>[
+                    const FqNumberFormatter(FqNumberKind.whole),
+                    LengthLimitingTextInputFormatter(widget.length),
+                  ],
+                  showCursor: false,
+                  enableInteractiveSelection: true,
+                  expands: true,
+                  maxLines: null,
+                  style: const TextStyle(
                     color: Colors.transparent,
                     fontSize: 1,
                   ),
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    filled: false,
+                    contentPadding: EdgeInsets.zero,
+                    hintText: widget.label,
+                    hintStyle: const TextStyle(
+                      color: Colors.transparent,
+                      fontSize: 1,
+                    ),
+                  ),
+                  onChanged: widget.onChanged,
                 ),
-                onChanged: widget.onChanged,
+              ),
+            ],
+          ),
+          if (error != null) ...<Widget>[
+            const SizedBox(height: FqSpacing.s2),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                error,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: colors.dangerInk),
               ),
             ),
           ],
-        ),
-        if (error != null) ...<Widget>[
-          const SizedBox(height: FqSpacing.s2),
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              error,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: colors.dangerInk),
-            ),
-          ),
         ],
-      ],
+      ),
     );
   }
 

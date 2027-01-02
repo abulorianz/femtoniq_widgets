@@ -137,82 +137,90 @@ class _FqFieldState extends State<FqField> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text.rich(
-          TextSpan(
-            text: widget.label,
-            children: <InlineSpan>[
-              if (optional != null)
-                TextSpan(
-                  text: ' $optional',
-                  style: TextStyle(
-                    color: colors.muted,
-                    fontWeight: FontWeight.w400,
+        // Said by the field itself.
+        ExcludeSemantics(
+          child: Text.rich(
+            TextSpan(
+              text: widget.label,
+              children: <InlineSpan>[
+                if (optional != null)
+                  TextSpan(
+                    text: ' $optional',
+                    style: TextStyle(
+                      color: colors.muted,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
+            style: text.labelLarge,
           ),
-          style: text.labelLarge,
         ),
         const SizedBox(height: FqSpacing.s1 + FqSpacing.s0_5),
         // The direction follows what is typed.
         ValueListenableBuilder<TextEditingValue>(
           valueListenable: _controller,
-          builder: (context, value, _) => TextField(
-            controller: _controller,
-            onChanged: widget.onChanged,
-            readOnly: widget.readOnly,
-            onTap: widget.onTap,
-            maxLength: widget.maxLength,
-            textInputAction: widget.textInputAction,
-            keyboardType: switch (widget.kind) {
-              FqFieldKind.text => TextInputType.text,
-              FqFieldKind.number => const TextInputType.numberWithOptions(
-                decimal: true,
+          builder: (context, value, _) => Semantics(
+            label: optional == null
+                ? widget.label
+                : '${widget.label} $optional',
+            child: TextField(
+              controller: _controller,
+              onChanged: widget.onChanged,
+              readOnly: widget.readOnly,
+              onTap: widget.onTap,
+              maxLength: widget.maxLength,
+              textInputAction: widget.textInputAction,
+              keyboardType: switch (widget.kind) {
+                FqFieldKind.text => TextInputType.text,
+                FqFieldKind.number => const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                FqFieldKind.whole => TextInputType.number,
+                FqFieldKind.ipv4 => const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                FqFieldKind.phone => TextInputType.phone,
+                FqFieldKind.multiline => TextInputType.multiline,
+              },
+              minLines: widget.kind == FqFieldKind.multiline ? 3 : 1,
+              maxLines: widget.kind == FqFieldKind.multiline ? 6 : 1,
+              inputFormatters: <TextInputFormatter>[
+                if (address)
+                  const FqIpv4Formatter()
+                else if (numberKind == null)
+                  const FqDigitsFormatter()
+                else
+                  FqNumberFormatter(numberKind),
+              ],
+              textDirection: digits
+                  ? TextDirection.ltr
+                  : fqTextDirection(value.text),
+              textAlign: digits ? digitsAlign : TextAlign.start,
+              style: text.bodyLarge?.copyWith(
+                fontFeatures: digits
+                    ? const <FontFeature>[FontFeature.tabularFigures()]
+                    : null,
               ),
-              FqFieldKind.whole => TextInputType.number,
-              FqFieldKind.ipv4 => const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              FqFieldKind.phone => TextInputType.phone,
-              FqFieldKind.multiline => TextInputType.multiline,
-            },
-            minLines: widget.kind == FqFieldKind.multiline ? 3 : 1,
-            maxLines: widget.kind == FqFieldKind.multiline ? 6 : 1,
-            inputFormatters: <TextInputFormatter>[
-              if (address)
-                const FqIpv4Formatter()
-              else if (numberKind == null)
-                const FqDigitsFormatter()
-              else
-                FqNumberFormatter(numberKind),
-            ],
-            textDirection: digits
-                ? TextDirection.ltr
-                : fqTextDirection(value.text),
-            textAlign: digits ? digitsAlign : TextAlign.start,
-            style: text.bodyLarge?.copyWith(
-              fontFeatures: digits
-                  ? const <FontFeature>[FontFeature.tabularFigures()]
-                  : null,
-            ),
-            decoration: InputDecoration(
-              isDense: true,
-              filled: true,
-              fillColor: widget.readOnly ? colors.bg : colors.soft,
-              prefixIcon: icon == null ? null : Icon(icon, size: 20),
-              suffixText: widget.suffixText,
-              counterText: '',
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: FqSpacing.s4,
-                vertical: FqSpacing.s3 + FqSpacing.s0_5,
-              ),
-              border: border(colors.line),
-              enabledBorder: border(
-                error == null ? colors.line : colors.dangerInk,
-              ),
-              focusedBorder: border(
-                error == null ? colors.primary : colors.dangerInk,
-                2,
+              decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: widget.readOnly ? colors.bg : colors.soft,
+                prefixIcon: icon == null ? null : Icon(icon, size: 20),
+                suffixText: widget.suffixText,
+                counterText: '',
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: FqSpacing.s4,
+                  vertical: FqSpacing.s3 + FqSpacing.s0_5,
+                ),
+                border: border(colors.line),
+                enabledBorder: border(
+                  error == null ? colors.line : colors.dangerInk,
+                ),
+                focusedBorder: border(
+                  error == null ? colors.primary : colors.dangerInk,
+                  2,
+                ),
               ),
             ),
           ),

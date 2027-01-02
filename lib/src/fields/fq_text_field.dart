@@ -178,6 +178,7 @@ class _FqTextFieldState extends State<FqTextField> {
   Widget build(BuildContext context) {
     final kind = widget.number;
     final toggle = widget.onToggleObscure;
+    final secret = widget.obscure || toggle != null;
     final style = kind == null
         ? null
         : FqTypography.amountStat.copyWith(
@@ -207,6 +208,10 @@ class _FqTextFieldState extends State<FqTextField> {
             ? (text) => widget.onChanged(FqNumberFormatter.ungroup(text))
             : widget.onChanged,
         obscureText: widget.obscure,
+        // Shown or hidden, a keyboard keeps nothing of a secret.
+        enableSuggestions: !secret,
+        autocorrect: !secret,
+        enableIMEPersonalizedLearning: !secret,
         autofillHints: widget.autofillHints,
         style: style,
         keyboardType: switch (kind) {

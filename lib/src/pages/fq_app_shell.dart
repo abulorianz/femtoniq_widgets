@@ -282,6 +282,7 @@ class _SideItem extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: FqSpacing.s0_5),
       child: Semantics(
         selected: selected,
+        button: true,
         child: Material(
           color: selected ? colors.soft : Colors.transparent,
           borderRadius: FqRadii.smAll,
@@ -403,6 +404,7 @@ class _RailItem extends StatelessWidget {
       ),
       child: Semantics(
         selected: selected,
+        button: true,
         child: Material(
           color: selected ? colors.soft : Colors.transparent,
           borderRadius: FqRadii.mdAll,
@@ -473,6 +475,9 @@ class _BottomBar extends StatelessWidget {
     final extra = more;
     final current = shown.indexWhere((entry) => entry.$1 == selected);
     final moreIndex = shown.length;
+    final isNone = current < 0 && extra == null;
+    bool isCurrent(Set<WidgetState> states) =>
+        !isNone && states.contains(WidgetState.selected);
     NavigationDestination item(FqDestination place) => NavigationDestination(
       icon: FqBadgedIcon(
         icon: place.icon,
@@ -507,10 +512,8 @@ class _BottomBar extends StatelessWidget {
           data: NavigationBarThemeData(
             labelTextStyle: WidgetStateProperty.resolveWith(
               (states) => text.labelMedium?.copyWith(
-                color: states.contains(WidgetState.selected)
-                    ? colors.primary
-                    : colors.muted,
-                fontWeight: states.contains(WidgetState.selected)
+                color: isCurrent(states) ? colors.primary : colors.muted,
+                fontWeight: isCurrent(states)
                     ? FontWeight.w700
                     : FontWeight.w500,
               ),
@@ -521,11 +524,11 @@ class _BottomBar extends StatelessWidget {
             surfaceTintColor: Colors.transparent,
             shadowColor: Colors.transparent,
             elevation: 0,
-            indicatorColor: colors.primary,
+            indicatorColor: isNone ? Colors.transparent : colors.primary,
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-            selectedIndex: current < 0
-                ? (extra == null ? 0 : moreIndex)
-                : current,
+            // The bar asks for one even where none is the current place: the
+            // first then looks like the others.
+            selectedIndex: isNone ? 0 : (current < 0 ? moreIndex : current),
             onDestinationSelected: (index) {
               if (index < shown.length) {
                 onSelected(shown[index].$1);
@@ -534,7 +537,19 @@ class _BottomBar extends StatelessWidget {
               }
             },
             destinations: <Widget>[
-              for (final (_, place) in shown) item(place),
+              for (final (index, place) in shown)
+                if (isNone)
+                  // Said without «selected», which the bar says of its first.
+                  Semantics(
+                    container: true,
+                    button: true,
+                    label: place.label,
+                    onTap: () => onSelected(index),
+                    excludeSemantics: true,
+                    child: item(place),
+                  )
+                else
+                  item(place),
               if (extra != null) item(extra),
             ],
           ),

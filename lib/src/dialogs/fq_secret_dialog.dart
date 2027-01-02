@@ -98,6 +98,10 @@ class _SecretDialogState extends State<FqSecretDialog> {
             controller: _controller,
             autofocus: true,
             obscureText: true,
+            // A keyboard keeps nothing of a secret.
+            enableSuggestions: false,
+            autocorrect: false,
+            enableIMEPersonalizedLearning: false,
             keyboardType: TextInputType.number,
             textDirection: TextDirection.ltr,
             inputFormatters: const <TextInputFormatter>[FqDigitsFormatter()],

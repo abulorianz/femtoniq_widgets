@@ -74,34 +74,37 @@ class FqListItem extends StatelessWidget {
             gap: FqSpacing.s3,
             runGap: FqSpacing.s2,
           );
-    final card = Material(
-      color: archived ? colors.bg : colors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: FqRadii.lgAll,
-        side: BorderSide(color: colors.line),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: FqSizes.touchMin),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: FqSpacing.s4,
-              vertical: FqSpacing.s3,
+    final card = Semantics(
+      button: onTap != null ? true : null,
+      child: Material(
+        color: archived ? colors.bg : colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: FqRadii.lgAll,
+          side: BorderSide(color: colors.line),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: FqSizes.touchMin),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: FqSpacing.s4,
+                vertical: FqSpacing.s3,
+              ),
+              child: under == null
+                  ? row
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        row,
+                        const SizedBox(height: FqSpacing.s3),
+                        under,
+                      ],
+                    ),
             ),
-            child: under == null
-                ? row
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      row,
-                      const SizedBox(height: FqSpacing.s3),
-                      under,
-                    ],
-                  ),
           ),
         ),
       ),

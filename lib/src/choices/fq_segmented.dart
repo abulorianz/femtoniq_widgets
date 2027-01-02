@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../fields/fq_form_errors.dart';
 import '../theme/fq_colors.dart';
 import '../theme/fq_tokens.dart';
 
@@ -81,55 +82,61 @@ class FqSegmented<T> extends StatelessWidget {
           onTap: pick == null ? null : () => pick(value),
         ),
     ];
-    return Semantics(
-      container: true,
-      label: label,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          if (showLabel) ...<Widget>[
-            ExcludeSemantics(child: Text(label, style: text.labelLarge)),
-            const SizedBox(height: FqSpacing.s1 + FqSpacing.s0_5),
-          ],
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.soft,
-              borderRadius: FqRadii.mdAll,
-              border: Border.all(
-                color: errorText == null ? colors.line : colors.dangerInk,
+    return FqErrorAnchor(
+      hasError: errorText != null,
+      child: Semantics(
+        container: true,
+        label: label,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (showLabel) ...<Widget>[
+              ExcludeSemantics(child: Text(label, style: text.labelLarge)),
+              const SizedBox(height: FqSpacing.s1 + FqSpacing.s0_5),
+            ],
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.soft,
+                borderRadius: FqRadii.mdAll,
+                border: Border.all(
+                  color: errorText == null ? colors.line : colors.dangerInk,
+                ),
               ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(_rim),
-              child: LayoutBuilder(
-                builder: (context, box) => _fits(context, box.maxWidth)
-                    ? IntrinsicHeight(
-                        child: Row(
+              child: Padding(
+                padding: const EdgeInsets.all(_rim),
+                child: LayoutBuilder(
+                  builder: (context, box) => _fits(context, box.maxWidth)
+                      ? IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              for (final segment in segments)
+                                Expanded(child: segment),
+                            ],
+                          ),
+                        )
+                      : Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: <Widget>[
-                            for (final segment in segments)
-                              Expanded(child: segment),
-                          ],
+                          children: segments,
                         ),
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: segments,
-                      ),
+                ),
               ),
             ),
-          ),
-          if (note != null) ...<Widget>[
-            const SizedBox(height: FqSpacing.s1 + 2),
-            Text(
-              note,
-              style: text.bodySmall?.copyWith(
-                color: errorText == null ? colors.muted : colors.dangerInk,
+            if (note != null) ...<Widget>[
+              const SizedBox(height: FqSpacing.s1 + 2),
+              Semantics(
+                liveRegion: errorText != null,
+                child: Text(
+                  note,
+                  style: text.bodySmall?.copyWith(
+                    color: errorText == null ? colors.muted : colors.dangerInk,
+                  ),
+                ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

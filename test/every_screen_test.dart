@@ -225,10 +225,6 @@ final Map<String, Widget Function()> _widgets = <String, Widget Function()>{
       FqEndRow(content: const Text(_long), end: const Text('125,000,000')),
 };
 
-/// What a screen reader finds pressed without a name. It is moved as it was, and
-/// leaves this list with its fix.
-const Set<String> _unnamed = <String>{'combo box'};
-
 void main() {
   for (final MapEntry(key: name, value: build) in _widgets.entries) {
     testWidgets('$name fits every screen, direction, theme and text size', (
@@ -257,12 +253,7 @@ void main() {
           }
         }
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        await expectLater(
-          tester,
-          _unnamed.contains(name)
-              ? doesNotMeetGuideline(labeledTapTargetGuideline)
-              : meetsGuideline(labeledTapTargetGuideline),
-        );
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       }
     });
   }

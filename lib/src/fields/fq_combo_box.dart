@@ -4,6 +4,7 @@ import '../buttons/fq_button.dart';
 import '../text/fq_digits.dart';
 import '../theme/fq_colors.dart';
 import '../theme/fq_tokens.dart';
+import 'fq_form_errors.dart';
 import 'fq_text_field.dart';
 
 /// An action under a combo box's list, drawn as a button so it is not
@@ -125,13 +126,20 @@ class FqComboBox<T> extends StatelessWidget {
   /// Whether it has to be filled: a red mark after [label].
   final bool mandatory;
 
-  String? _shown() {
+  /// Between the names of several choices, as the app's language writes it.
+  static String _comma(BuildContext context) =>
+      switch (Localizations.maybeLocaleOf(context)?.languageCode) {
+        'ar' || 'ckb' || 'fa' || 'ps' || 'sd' || 'ug' || 'ur' => '، ',
+        _ => ', ',
+      };
+
+  String? _shown(BuildContext context) {
     if (multi) {
       final names = <String>[
         for (final (option, name) in options)
           if (values.contains(option)) name,
       ];
-      return names.isEmpty ? null : names.join('، ');
+      return names.isEmpty ? null : names.join(_comma(context));
     }
     for (final (option, name) in options) {
       if (option == value) return name;
@@ -206,70 +214,107 @@ class _ComboFieldState<T> extends State<_ComboField<T>> {
     final combo = widget.combo;
     final colors = FqColors.of(context);
     final text = Theme.of(context).textTheme;
-    final shown = combo._shown();
+    final shown = combo._shown(context);
     final error = combo.errorText;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        DefaultTextStyle.merge(
-          style: text.labelLarge,
-          child: FqFieldLabel(combo.label, mandatory: combo.mandatory),
-        ),
-        const SizedBox(height: FqSpacing.s1 + FqSpacing.s0_5),
-        SearchAnchor(
-          searchController: _search,
-          isFullScreen: false,
-          viewConstraints: const BoxConstraints(maxHeight: 320),
-          viewBackgroundColor: colors.surface,
-          viewHintText: combo.searchLabel,
-          viewLeading: const Icon(Icons.search),
-          viewShape: const RoundedRectangleBorder(borderRadius: FqRadii.mdAll),
-          viewBuilder: combo.action == null ? null : _withAction,
-          builder: (context, controller) => Material(
-            color: colors.soft,
-            shape: RoundedRectangleBorder(
-              borderRadius: FqRadii.mdAll,
-              side: BorderSide(
-                color: error == null ? colors.line : colors.dangerInk,
-              ),
+    return FqErrorAnchor(
+      hasError: error != null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          // Said by the field itself.
+          ExcludeSemantics(
+            child: DefaultTextStyle.merge(
+              style: text.labelLarge,
+              child: FqFieldLabel(combo.label, mandatory: combo.mandatory),
             ),
-            child: InkWell(
-              borderRadius: FqRadii.mdAll,
-              focusNode: _field,
-              onTap: combo.enabled ? _open : null,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: FqSizes.touchMin),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: FqSpacing.s4),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          shown ?? combo.hint ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.bodyLarge?.copyWith(
-                            color: shown == null ? colors.muted : colors.ink,
-                          ),
+          ),
+          const SizedBox(height: FqSpacing.s1 + FqSpacing.s0_5),
+          Semantics(
+            container: true,
+            button: true,
+            enabled: combo.enabled,
+            isRequired: combo.mandatory ? true : null,
+            label: combo.label,
+            value: shown ?? combo.hint,
+            // The anchor opens by a press of its own, which knows nothing of
+            // [FqComboBox.enabled].
+            child: IgnorePointer(
+              ignoring: !combo.enabled,
+              child: SearchAnchor(
+                searchController: _search,
+                isFullScreen: false,
+                viewConstraints: const BoxConstraints(maxHeight: 320),
+                viewBackgroundColor: colors.surface,
+                viewHintText: combo.searchLabel,
+                viewLeading: const Icon(Icons.search),
+                viewShape: const RoundedRectangleBorder(
+                  borderRadius: FqRadii.mdAll,
+                ),
+                viewBuilder: combo.action == null ? null : _withAction,
+                builder: (context, controller) => Material(
+                  color: colors.soft,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: FqRadii.mdAll,
+                    side: BorderSide(
+                      color: error == null ? colors.line : colors.dangerInk,
+                    ),
+                  ),
+                  child: InkWell(
+                    borderRadius: FqRadii.mdAll,
+                    focusNode: _field,
+                    // The anchor says the press, for this and for its own.
+                    excludeFromSemantics: true,
+                    onTap: combo.enabled ? _open : null,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: FqSizes.touchMin,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: FqSpacing.s4,
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: ExcludeSemantics(
+                                child: Text(
+                                  shown ?? combo.hint ?? '',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.bodyLarge?.copyWith(
+                                    color: shown == null
+                                        ? colors.muted
+                                        : colors.ink,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Icon(Icons.expand_more, color: colors.muted),
+                          ],
                         ),
                       ),
-                      Icon(Icons.expand_more, color: colors.muted),
-                    ],
+                    ),
                   ),
                 ),
+                suggestionsBuilder: (context, controller) => combo.multi
+                    ? _multiRows(controller.text)
+                    : _singleRows(controller.text),
               ),
             ),
           ),
-          suggestionsBuilder: (context, controller) => combo.multi
-              ? _multiRows(controller.text)
-              : _singleRows(controller.text),
-        ),
-        if (error != null) ...<Widget>[
-          const SizedBox(height: FqSpacing.s1 + 2),
-          Text(error, style: text.bodySmall?.copyWith(color: colors.dangerInk)),
+          if (error != null) ...<Widget>[
+            const SizedBox(height: FqSpacing.s1 + 2),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                error,
+                style: text.bodySmall?.copyWith(color: colors.dangerInk),
+              ),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 

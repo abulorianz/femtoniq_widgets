@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/fq_colors.dart';
 import '../theme/fq_tokens.dart';
+import 'fq_form_errors.dart';
 import 'fq_text_field.dart';
 
 /// A day picked from the calendar. It holds a day and no time. The app holds
@@ -75,29 +76,33 @@ class FqDateField extends StatelessWidget {
     final colors = FqColors.of(context);
     final day = value;
     final clear = clearLabel;
-    return Semantics(
-      button: true,
-      label: label,
-      value: day == null ? null : format(day),
-      excludeSemantics: true,
-      child: InkWell(
-        borderRadius: FqRadii.smAll,
-        onTap: () => _pick(context),
-        child: InputDecorator(
-          isEmpty: day == null,
-          decoration: fqInputDecoration(
-            context,
-            label: label,
-            errorText: errorText,
-            suffixIcon: clear != null && day != null
-                ? IconButton(
-                    tooltip: clear,
-                    icon: const Icon(Icons.close),
-                    onPressed: () => onChanged(null),
-                  )
-                : Icon(Icons.calendar_today_outlined, color: colors.muted),
-          ).copyWith(hintText: hint, helperText: helperText),
-          child: Text(day == null ? '' : format(day)),
+    return FqErrorAnchor(
+      hasError: errorText != null,
+      child: Semantics(
+        container: true,
+        button: true,
+        value: day == null ? null : format(day),
+        child: InkWell(
+          borderRadius: FqRadii.smAll,
+          onTap: () => _pick(context),
+          child: InputDecorator(
+            isEmpty: day == null,
+            decoration: fqInputDecoration(
+              context,
+              label: label,
+              errorText: errorText,
+              suffixIcon: clear != null && day != null
+                  ? IconButton(
+                      tooltip: clear,
+                      icon: const Icon(Icons.close),
+                      onPressed: () => onChanged(null),
+                    )
+                  : Icon(Icons.calendar_today_outlined, color: colors.muted),
+            ).copyWith(hintText: hint, helperText: helperText),
+            child: ExcludeSemantics(
+              child: Text(day == null ? '' : format(day)),
+            ),
+          ),
         ),
       ),
     );

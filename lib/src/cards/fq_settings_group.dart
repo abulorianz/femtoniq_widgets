@@ -84,47 +84,51 @@ class FqSettingsRow extends StatelessWidget {
     final colors = FqColors.of(context);
     final text = Theme.of(context).textTheme;
     final kept = value;
-    return InkWell(
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minHeight: FqSizes.touchMin + FqSpacing.s4,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: FqSpacing.s3,
-            vertical: FqSpacing.s2,
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: FqSizes.touchMin + FqSpacing.s4,
           ),
-          child: Row(
-            children: <Widget>[
-              ExcludeSemantics(
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: colors.soft,
-                    borderRadius: FqRadii.mdAll,
-                  ),
-                  child: Icon(icon, size: 20, color: colors.primary),
-                ),
-              ),
-              const SizedBox(width: FqSpacing.s3),
-              Expanded(child: Text(label, style: text.bodyLarge)),
-              if (kept != null) ...<Widget>[
-                const SizedBox(width: FqSpacing.s2),
-                // Sized to its text, so the chevrons stay in one line.
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 140),
-                  child: Text(
-                    kept,
-                    style: text.bodySmall?.copyWith(color: colors.muted),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: FqSpacing.s3,
+              vertical: FqSpacing.s2,
+            ),
+            child: Row(
+              children: <Widget>[
+                ExcludeSemantics(
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: colors.soft,
+                      borderRadius: FqRadii.mdAll,
+                    ),
+                    child: Icon(icon, size: 20, color: colors.primary),
                   ),
                 ),
+                const SizedBox(width: FqSpacing.s3),
+                Expanded(child: Text(label, style: text.bodyLarge)),
+                if (kept != null) ...<Widget>[
+                  const SizedBox(width: FqSpacing.s2),
+                  // Sized to its text, so the chevrons stay in one line.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 140),
+                    child: Text(
+                      kept,
+                      style: text.bodySmall?.copyWith(color: colors.muted),
+                    ),
+                  ),
+                ],
+                const SizedBox(width: FqSpacing.s1),
+                // Mirrors itself in right-to-left.
+                Icon(Icons.chevron_right_rounded, color: colors.muted),
               ],
-              const SizedBox(width: FqSpacing.s1),
-              // Mirrors itself in right-to-left.
-              Icon(Icons.chevron_right_rounded, color: colors.muted),
-            ],
+            ),
           ),
         ),
       ),
