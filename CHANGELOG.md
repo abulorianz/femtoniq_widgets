@@ -15,3 +15,4 @@ Not published. The widgets arrive group by group before 0.1.0. So far:
 - Cards: `FqSectionCard`, `FqSettingsGroup`, `FqStatCard`, `FqInfoBox`, and `FqActionTile`.
 - Small marks and bars: `FqAvatar`, `FqPill`, `FqMeterRow`, `FqSplitBar`.
 - States: `FqEmptyView`, `FqErrorView`, `FqShimmer` with `FqSkeletonBlock`.
+- Dialogs: `FqDialogs` for a confirmation, a notice, a choice, a text, a secret, values to copy, and sheets; `FqSnack` for a message.
