@@ -6,6 +6,7 @@ const Set<String> filesWithNotifiers = <String>{
   'lib/src/dialogs/fq_text_input_dialog.dart',
   'lib/src/fields/fq_combo_box.dart',
   'lib/src/fields/fq_passcode_field.dart',
+  'lib/src/pages/fq_page.dart',
 };
 
 /// The packages that `lib/` may import.
