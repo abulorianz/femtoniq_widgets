@@ -129,11 +129,10 @@ class _TextInputDialogState extends State<FqTextInputDialog> {
           else
             FqNumberFormatter(number),
         ],
-        decoration: InputDecoration(
-          label: FqFieldLabel(
-            widget.fieldLabel,
-            mandatory: widget.requiredMessage != null,
-          ),
+        decoration: fqInputDecoration(
+          context,
+          label: widget.fieldLabel,
+          mandatory: widget.requiredMessage != null,
           errorText: error,
         ),
         onChanged: (_) => _error.value = null,

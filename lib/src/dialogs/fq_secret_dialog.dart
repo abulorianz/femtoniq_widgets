@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../buttons/fq_button.dart';
+import '../fields/fq_text_field.dart';
 import '../text/fq_balanced_text.dart';
 import '../text/fq_digits.dart';
 import '../theme/fq_colors.dart';
@@ -105,7 +106,7 @@ class _SecretDialogState extends State<FqSecretDialog> {
             keyboardType: TextInputType.number,
             textDirection: TextDirection.ltr,
             inputFormatters: const <TextInputFormatter>[FqDigitsFormatter()],
-            decoration: InputDecoration(labelText: widget.fieldLabel),
+            decoration: fqInputDecoration(context, label: widget.fieldLabel),
             onSubmitted: (_) => typed(),
           ),
         ],
