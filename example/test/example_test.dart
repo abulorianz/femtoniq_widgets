@@ -42,6 +42,36 @@ Future<void> _open(
 }
 
 void main() {
+  // Phones let their text be set smaller too, and what Flutter sizes by the
+  // text then shrinks around what does not.
+  for (final scale in <double>[0.8, 1.3]) {
+    testWidgets('every page with the text of the phone at $scale', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final isArabic in <bool>[true, false]) {
+        for (var place = 0; place < Home.places; place++) {
+          await _open(
+            tester,
+            Settings(isArabic: isArabic),
+            _sizes.first,
+            place,
+          );
+          for (var i = 0; i < 12; i++) {
+            await tester.drag(
+              find.byType(ListView).last,
+              const Offset(0, -500),
+              warnIfMissed: false,
+            );
+            await tester.pump(const Duration(milliseconds: 300));
+          }
+          expect(tester.takeException(), isNull, reason: 'page $place');
+        }
+      }
+    });
+  }
+
   for (final size in _sizes) {
     for (final isArabic in <bool>[true, false]) {
       testWidgets('every page at ${size.width}, '

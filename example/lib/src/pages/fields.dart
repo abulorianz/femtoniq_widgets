@@ -96,7 +96,11 @@ List<Demo> fieldDemos(BuildContext context) => <Demo>[
       (day, change) => FqDateField(
         label: tr(context, 'يوم التوصيل', 'Delivery day'),
         value: day,
-        format: (day) => '${day.year}/${day.month}/${day.day}',
+        format: (day) => tr(
+          context,
+          '${day.day}/${day.month}/${day.year}',
+          '${day.month}/${day.day}/${day.year}',
+        ),
         firstDate: DateTime(2026),
         lastDate: DateTime(2036),
         clearLabel: tr(context, 'مسح', 'Clear'),

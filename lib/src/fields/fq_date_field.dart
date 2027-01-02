@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../text/fq_calendar.dart';
 import '../theme/fq_colors.dart';
 import '../theme/fq_tokens.dart';
+import '../theme/fq_typography.dart';
 import 'fq_form_errors.dart';
 import 'fq_text_field.dart';
 
@@ -68,13 +69,36 @@ class FqDateField extends StatelessWidget {
       helpText: label,
       calendarDelegate: const FqCalendar(),
       // Its days stand in cells of one size: a larger text would cut the second
-      // digit, and 17 would read as 1.
-      builder: (context, child) =>
-          MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: child!),
+      // digit, and 17 would read as 1. With a smaller one Flutter shrinks the
+      // dialog and not what is in it, which squeezes the field.
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        minScaleFactor: 1,
+        maxScaleFactor: 1.3,
+        child: _withShortHead(context, child!),
+      ),
     );
     if (picked != null) {
       onChanged(DateUtils.dateOnly(picked));
     }
+  }
+
+  /// On a phone on its side the head of the typing mode is low and narrow, and
+  /// Flutter writes it in this style whatever the theme of the calendar says.
+  /// In its own size the month would be cut.
+  Widget _withShortHead(BuildContext context, Widget child) {
+    final theme = Theme.of(context);
+    final texts = theme.textTheme;
+    return Theme(
+      data: theme.copyWith(
+        textTheme: texts.copyWith(
+          headlineSmall: texts.headlineSmall?.copyWith(
+            fontSize: FqTypography.heading.fontSize,
+            height: FqTypography.heading.height,
+          ),
+        ),
+      ),
+      child: child,
+    );
   }
 
   @override

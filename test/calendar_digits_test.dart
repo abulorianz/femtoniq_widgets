@@ -1,4 +1,5 @@
 import 'package:femtoniq_widgets/femtoniq_widgets.dart';
+import 'package:femtoniq_widgets/src/text/fq_calendar.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,11 +13,15 @@ Future<void> _open(
   WidgetTester tester,
   String language, {
   ValueChanged<DateTime?>? onChanged,
+  double scale = 1,
+  Size size = const Size(390, 844),
 }) async {
   tester.view
     ..devicePixelRatio = 1
-    ..physicalSize = const Size(390, 844);
+    ..physicalSize = size;
   addTearDown(tester.view.reset);
+  tester.platformDispatcher.textScaleFactorTestValue = scale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(
     MaterialApp(
       theme: lightTheme,
@@ -104,6 +109,115 @@ void main() {
       expect(find.byType(Dialog), day == null ? findsOneWidget : findsNothing);
     });
   }
+
+  testWidgets('every language reads the dates that it writes', (tester) async {
+    const calendar = FqCalendar();
+    final day = DateTime(2027, 1, 20);
+    final refused = <String>[];
+    for (final language in kMaterialSupportedLanguages) {
+      final localizations = await GlobalMaterialLocalizations.delegate.load(
+        Locale(language),
+      );
+      final text = calendar.formatCompactDate(day, localizations);
+      if (calendar.parseCompactDate(text, localizations) != day) {
+        refused.add(language);
+      }
+    }
+    expect(refused, isEmpty);
+  });
+
+  for (final (language, hint) in <(String, String)>[
+    ('ar', 'dd/mm/yyyy'),
+    ('ca', 'dd/mm/aaaa'),
+    ('en', 'mm/dd/yyyy'),
+    ('fr', 'jj/mm/aaaa'),
+    ('ja', 'yyyy/mm/dd'),
+  ]) {
+    testWidgets('an empty field in $language asks for $hint', (tester) async {
+      await _open(tester, language);
+      await _toTyping(tester);
+      await tester.enterText(_inDialog(find.byType(EditableText)), '');
+      await tester.pumpAndSettle();
+      expect(_inDialog(find.text(hint)), findsOneWidget);
+    });
+  }
+
+  // The number keys of many phones have no slash, dot or dash.
+  for (final (language, keys, shown) in <(String, String, String)>[
+    ('ar', '20012027', '20/01/2027'),
+    ('ar', '٢٠٠١٢٠٢٧', '20/01/2027'),
+    // No day starts with 4 and no month with 2, so the next key starts anew.
+    ('ar', '422027', '4/2/2027'),
+    ('ar', '20/1/2027', '20/1/2027'),
+    ('ar', '200120279', '20/01/2027'),
+    ('en', '01202027', '01/20/2027'),
+    ('tr', '20012027', '20.01.2027'),
+    ('ko', '20270120', '2027. 01. 20'),
+    ('fa', '۲۰۲۷۰۱۲۰', '۲۰۲۷/۰۱/۲۰'),
+  ]) {
+    testWidgets('the keys $keys write $shown in $language', (tester) async {
+      DateTime? picked;
+      await _open(tester, language, onChanged: (day) => picked = day);
+      await _toTyping(tester);
+      final field = _inDialog(find.byType(EditableText));
+      String text() => tester.widget<EditableText>(field).controller.text;
+      await tester.enterText(field, '');
+      for (final key in keys.split('')) {
+        await tester.enterText(field, text() + key);
+      }
+      expect(text(), shown);
+      // Each press of the delete key takes one character, and none returns.
+      await tester.enterText(field, text().substring(0, shown.length - 1));
+      expect(text(), shown.substring(0, shown.length - 1));
+      await tester.enterText(field, shown);
+      await tester.tap(_inDialog(find.byType(TextButton)).last);
+      await tester.pumpAndSettle();
+      expect(picked, isNotNull);
+    });
+  }
+
+  for (final scale in <double>[0.8, 1, 2]) {
+    testWidgets('at a text size of $scale a refused date stays whole in its '
+        'field', (tester) async {
+      await _open(tester, 'ar', scale: scale);
+      await _toTyping(tester);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 250);
+      final field = _inDialog(find.byType(EditableText));
+      await tester.enterText(field, '30/2/2027');
+      await tester.tap(_inDialog(find.byType(TextButton)).last);
+      await tester.pumpAndSettle();
+      final label = tester.getRect(_inDialog(find.text('إدخال التاريخ')));
+      expect(tester.getRect(field).top, greaterThanOrEqualTo(label.bottom));
+    });
+  }
+
+  for (final scale in <double>[0.8, 1, 2]) {
+    testWidgets('on a phone on its side the day of the head is whole, at a '
+        'text size of $scale', (tester) async {
+      await _open(tester, 'ar', scale: scale, size: const Size(806, 411));
+      await _toTyping(tester);
+      final head = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: _inDialog(find.text('الجمعة، 15 يناير')),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(
+        head.size.height,
+        greaterThanOrEqualTo(head.getMinIntrinsicHeight(head.size.width)),
+      );
+    });
+  }
+
+  testWidgets('a small text leaves the days large enough to press', (
+    tester,
+  ) async {
+    await _open(tester, 'ar', scale: 0.8);
+    final gap =
+        tester.getCenter(find.text('20')).dy -
+        tester.getCenter(find.text('13')).dy;
+    expect(gap, 48);
+  });
 
   testWidgets('a calendar whose days are in Persian digits is so as a whole', (
     tester,

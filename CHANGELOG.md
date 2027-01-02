@@ -26,3 +26,7 @@ Not published. The widgets arrive group by group before 0.1.0. So far:
 - An example that shows every widget, in Arabic and English, light and dark.
 - Fixed: in an app without a font of its own, buttons had another font than the page.
 - Fixed: the Arabic calendar wrote `١٥` in its head over days written `15`, and refused every date that was typed in it.
+- A date is typed without its marks, `20012027`, since the number keys of many phones have none.
+- Fixed: with the phone's text set small, the calendar squeezed its days, and its field under a message.
+- Fixed: on a phone on its side the head of the calendar cut its month while a date was typed.
+- Fixed: the empty field of the Arabic calendar asked for `yyyy/mm/dd` and took the day first.
