@@ -42,6 +42,7 @@ class FqFilterChip extends StatelessWidget {
       showCheckmark: false,
       onDeleted: remove,
       deleteButtonTooltipMessage: deleteTooltip,
+      deleteIconColor: selected ? colors.primary : colors.muted,
       deleteIcon: remove == null ? null : const Icon(Icons.close, size: 16),
       labelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
         color: selected ? colors.primary : colors.ink,

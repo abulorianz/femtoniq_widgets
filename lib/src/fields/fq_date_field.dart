@@ -65,6 +65,10 @@ class FqDateField extends StatelessWidget {
       firstDate: firstDate,
       lastDate: lastDate,
       helpText: label,
+      // Its days stand in cells of one size: a larger text would cut the second
+      // digit, and 17 would read as 1.
+      builder: (context, child) =>
+          MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: child!),
     );
     if (picked != null) {
       onChanged(DateUtils.dateOnly(picked));

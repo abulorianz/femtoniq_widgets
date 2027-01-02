@@ -94,10 +94,14 @@ class FqAppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = FqColors.of(context);
     final size = FqSizeClass.fromWidthOf(MediaQuery.sizeOf(context));
+    final inBar =
+        destinations.where((place) => place.inBottomBar).length +
+        (moreDestination == null ? 0 : 1);
     return Scaffold(
       backgroundColor: colors.bg,
       floatingActionButton: floatingActionButton,
-      bottomNavigationBar: size == FqSizeClass.compact
+      // A bar is a choice between two places at least.
+      bottomNavigationBar: size == FqSizeClass.compact && inBar > 1
           ? _BottomBar(
               destinations: destinations,
               selected: selected,
@@ -316,6 +320,8 @@ class _SideItem extends StatelessWidget {
                           place.badge > 99 ? '99+' : '${place.badge}',
                         ),
                       ),
+                    if (place.badge > 0 && key != null)
+                      const SizedBox(width: FqSpacing.s2),
                     if (key != null)
                       Text(
                         key,

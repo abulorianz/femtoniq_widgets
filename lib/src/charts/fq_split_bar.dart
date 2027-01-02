@@ -56,7 +56,7 @@ class FqSplitBar extends StatelessWidget {
     final colors = FqColors.of(context);
     final drawn = <FqSplitPart>[
       for (final part in parts)
-        if (part.share > 0) part,
+        if (part.share > 0 && part.share.isFinite) part,
     ];
     final whole = drawn.fold<double>(0, (sum, part) => sum + part.share);
     return Column(

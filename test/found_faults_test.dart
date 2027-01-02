@@ -415,4 +415,222 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('row 0'), findsOneWidget);
   });
+
+  group('a list of several choices', () {
+    Widget many(int count, {ValueChanged<Set<int>>? onDone}) =>
+        FqComboBox<int>.multi(
+          label: 'branches',
+          options: <(int, String)>[
+            for (var i = 0; i < count; i++) (i, 'option $i'),
+          ],
+          values: const <int>{1},
+          searchLabel: 'search',
+          emptyLabel: 'nothing',
+          doneLabel: 'done',
+          allLabel: 'all',
+          onChangedSet: onDone ?? (_) {},
+        );
+
+    Future<void> open(WidgetTester tester) async {
+      await tester.tap(find.byIcon(Icons.expand_more));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('builds only the rows that are seen', (tester) async {
+      await pumpIn(tester, many(3000));
+      await open(tester);
+      expect(
+        find.byType(CheckboxListTile, skipOffstage: false).evaluate().length,
+        lessThan(40),
+      );
+    });
+
+    testWidgets('has its button in reach, however long it is', (tester) async {
+      Set<int>? done;
+      await pumpIn(tester, many(60, onDone: (values) => done = values));
+      await open(tester);
+      await tester.tap(find.text('option 2'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('done').hitTestable());
+      await tester.pumpAndSettle();
+      expect(done, <int>{1, 2});
+    });
+
+    testWidgets('forgets what was ticked and left without its button', (
+      tester,
+    ) async {
+      Set<int>? done;
+      await pumpIn(tester, many(5, onDone: (values) => done = values));
+      await open(tester);
+      await tester.tap(find.text('option 2'));
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(5, 800));
+      await tester.pumpAndSettle();
+      expect(find.text('done'), findsNothing);
+      await open(tester);
+      await tester.tap(find.text('done'));
+      await tester.pumpAndSettle();
+      expect(done, <int>{1});
+    });
+  });
+
+  for (final theme in <ThemeData>[lightTheme, darkTheme]) {
+    testWidgets('the mark that removes a filter is seen in '
+        '${theme.brightness.name}', (tester) async {
+      await pumpIn(
+        tester,
+        Column(
+          children: <Widget>[
+            for (final selected in <bool>[true, false])
+              FqFilterChip(
+                label: '$selected',
+                selected: selected,
+                onSelected: (_) {},
+                onDeleted: () {},
+                deleteTooltip: 'remove',
+              ),
+          ],
+        ),
+        theme: theme,
+      );
+      final colors = theme.extension<FqColors>()!;
+      for (final (index, ground) in <Color>[
+        colors.soft,
+        colors.surface,
+      ].indexed) {
+        final mark = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.byIcon(Icons.close).at(index),
+            matching: find.byType(RichText),
+          ),
+        );
+        final a = mark.text.style!.color!.computeLuminance();
+        final b = ground.computeLuminance();
+        final contrast =
+            (a > b ? a + .05 : b + .05) / (a > b ? b + .05 : a + .05);
+        expect(contrast, greaterThan(3));
+      }
+    });
+  }
+
+  testWidgets('a share without an end does not stop the page', (tester) async {
+    for (final share in <double>[double.infinity, double.nan, -1]) {
+      await pumpIn(
+        tester,
+        FqSplitBar(
+          parts: <FqSplitPart>[
+            FqSplitPart(
+              label: 'odd',
+              value: '?',
+              share: share,
+              hue: FqHue.warning,
+            ),
+            const FqSplitPart(
+              label: 'even',
+              value: '1',
+              share: 1,
+              hue: FqHue.info,
+            ),
+          ],
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('odd'), findsOneWidget);
+    }
+  });
+
+  testWidgets('a name may start with an emoji or a joined letter', (
+    tester,
+  ) async {
+    expect(FqAvatar.initials('😀 علي'), '😀ع');
+    expect(FqAvatar.initials('👨‍👩‍👧 home'), '👨‍👩‍👧h');
+    await pumpIn(tester, const FqAvatar.text('😀 علي'));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a phone with one place or none has no bar, and no fault', (
+    tester,
+  ) async {
+    for (final places in <List<FqDestination>>[
+      const <FqDestination>[],
+      const <FqDestination>[
+        FqDestination(label: 'home', icon: Icons.home, inBottomBar: true),
+      ],
+    ]) {
+      await pumpIn(
+        tester,
+        FqAppShell(
+          brand: 'name',
+          brandIcon: Icons.storefront,
+          destinations: places,
+          selected: 0,
+          onSelected: (_) {},
+          navigationLabel: 'menu',
+          body: const Text('page'),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.text('page'), findsOneWidget);
+    }
+  });
+
+  testWidgets('what waits in a place stands apart from its key', (
+    tester,
+  ) async {
+    await pumpIn(
+      tester,
+      FqAppShell(
+        brand: 'name',
+        brandIcon: Icons.storefront,
+        destinations: const <FqDestination>[
+          FqDestination(
+            label: 'orders',
+            icon: Icons.inbox,
+            badge: 120,
+            shortcut: 'F2',
+          ),
+        ],
+        selected: 0,
+        onSelected: (_) {},
+        navigationLabel: 'menu',
+        body: const SizedBox(),
+      ),
+      size: const Size(1280, 800),
+      direction: TextDirection.ltr,
+    );
+    final badge = tester.getRect(find.byType(Badge));
+    expect(
+      tester.getRect(find.text('F2')).left - badge.right,
+      greaterThanOrEqualTo(FqSpacing.s2),
+    );
+  });
+
+  testWidgets('a message with nowhere to be shown says so to the developer', (
+    tester,
+  ) async {
+    late BuildContext bare;
+    await tester.pumpWidget(
+      Builder(
+        builder: (context) {
+          bare = context;
+          return const SizedBox();
+        },
+      ),
+    );
+    expect(() => FqSnack.error(bare, 'lost'), throwsAssertionError);
+  });
+
+  testWidgets('the calendar keeps its days whole at twice the text size', (
+    tester,
+  ) async {
+    await pumpIn(tester, _date(), scale: 2, size: const Size(320, 640));
+    await tester.tap(find.byType(FqDateField));
+    await tester.pumpAndSettle();
+    final day = tester.renderObject<RenderParagraph>(
+      find.descendant(of: find.text('17'), matching: find.byType(RichText)),
+    );
+    // Past this, a day of two digits loses its second one on a small phone.
+    expect(day.textScaler.scale(10), lessThanOrEqualTo(13));
+  });
 }

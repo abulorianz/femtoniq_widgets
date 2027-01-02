@@ -251,7 +251,12 @@ class _ComboFieldState<T> extends State<_ComboField<T>> {
                 viewShape: const RoundedRectangleBorder(
                   borderRadius: FqRadii.mdAll,
                 ),
-                viewBuilder: combo.action == null ? null : _withAction,
+                viewBuilder: combo.action == null && !combo.multi
+                    ? null
+                    : _withButton,
+                // Ticks left without the button are not a choice.
+                viewOnClose: () =>
+                    _ticked.value = Set<T>.of(widget.combo.values),
                 builder: (context, controller) => Material(
                   color: colors.soft,
                   shape: RoundedRectangleBorder(
@@ -318,9 +323,9 @@ class _ComboFieldState<T> extends State<_ComboField<T>> {
     );
   }
 
-  /// The list, and under it the action, which closes the list first.
-  Widget _withAction(Iterable<Widget> rows) {
-    final action = widget.combo.action!;
+  /// The list, and under it a button that stays in reach while it scrolls: the
+  /// end of several choices, or the action of a single one.
+  Widget _withButton(Iterable<Widget> rows) {
     final list = rows.toList();
     return Builder(
       builder: (context) => Column(
@@ -331,19 +336,34 @@ class _ComboFieldState<T> extends State<_ComboField<T>> {
           Divider(height: 1, color: FqColors.of(context).line),
           Padding(
             padding: const EdgeInsets.all(FqSpacing.s3),
-            child: FqButton(
-              label: action.label,
-              icon: action.icon,
-              variant: FqButtonVariant.outlined,
-              expand: true,
-              onPressed: () {
-                _close();
-                action.onPressed();
-              },
-            ),
+            child: _button(),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _button() {
+    final combo = widget.combo;
+    if (combo.action case final action?) {
+      return FqButton(
+        label: action.label,
+        icon: action.icon,
+        variant: FqButtonVariant.outlined,
+        expand: true,
+        onPressed: () {
+          _close();
+          action.onPressed();
+        },
+      );
+    }
+    return FqButton(
+      label: combo.doneLabel!,
+      expand: true,
+      onPressed: () {
+        combo.onChangedSet?.call(Set<T>.of(_ticked.value));
+        _close();
+      },
     );
   }
 
@@ -393,58 +413,37 @@ class _ComboFieldState<T> extends State<_ComboField<T>> {
     ];
   }
 
+  /// Each row listens by itself, so that only the rows seen are built.
   List<Widget> _multiRows(String typed) {
-    final combo = widget.combo;
     final found = _found(typed);
-    final all = combo.allLabel;
-    final done = combo.doneLabel;
+    final all = widget.combo.allLabel;
     return <Widget>[
-      ValueListenableBuilder<Set<T>>(
-        valueListenable: _ticked,
-        builder: (context, ticked, _) {
-          final count = found.where((o) => ticked.contains(o.$1)).length;
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (all != null && found.isNotEmpty)
-                CheckboxListTile(
-                  tristate: true,
-                  value: count == 0
-                      ? false
-                      : (count == found.length ? true : null),
-                  title: Text(all),
-                  onChanged: (_) => _ticked.value = count == found.length
-                      ? <T>{
-                          for (final t in ticked)
-                            if (!found.any((o) => o.$1 == t)) t,
-                        }
-                      : <T>{...ticked, for (final (value, _) in found) value},
-                ),
-              if (found.isEmpty) _empty(),
-              for (final (value, name) in found)
-                CheckboxListTile(
-                  value: ticked.contains(value),
-                  title: Text(name),
-                  onChanged: (on) => _ticked.value = <T>{
-                    for (final t in ticked)
-                      if (t != value) t,
-                    if (on ?? false) value,
-                  },
-                ),
-            ],
-          );
-        },
-      ),
-      if (done != null)
-        Padding(
-          padding: const EdgeInsets.all(FqSpacing.s3),
-          child: FqButton(
-            label: done,
-            expand: true,
-            onPressed: () {
-              combo.onChangedSet?.call(Set<T>.of(_ticked.value));
-              _close();
-            },
+      if (all != null && found.isNotEmpty)
+        ValueListenableBuilder<Set<T>>(
+          valueListenable: _ticked,
+          builder: (context, ticked, _) {
+            final count = found.where((o) => ticked.contains(o.$1)).length;
+            final shown = <T>{for (final (value, _) in found) value};
+            return CheckboxListTile(
+              tristate: true,
+              value: count == 0 ? false : (count == found.length ? true : null),
+              title: Text(all),
+              onChanged: (_) => _ticked.value = count == found.length
+                  ? ticked.difference(shown)
+                  : ticked.union(shown),
+            );
+          },
+        ),
+      if (found.isEmpty) _empty(),
+      for (final (value, name) in found)
+        ValueListenableBuilder<Set<T>>(
+          valueListenable: _ticked,
+          builder: (context, ticked, _) => CheckboxListTile(
+            value: ticked.contains(value),
+            title: Text(name),
+            onChanged: (on) => _ticked.value = on ?? false
+                ? <T>{...ticked, value}
+                : ticked.difference(<T>{value}),
           ),
         ),
     ];
